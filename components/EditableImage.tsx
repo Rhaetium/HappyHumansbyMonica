@@ -31,6 +31,9 @@ export default function EditableImage({ page, fieldKey, src, variant = 'block', 
   const edit = useOptionalInlineEdit();
   const siteSettings = useSiteSettings();
   const tinted = duotone && siteSettings.photo_duotone !== 'false';
+  // Visibilité des photos de fond des bandeaux (réglable : Paramètres → Thème & Couleurs)
+  const heroOpacity = Number(siteSettings.photo_hero_opacity);
+  const coverStyle = duotone && heroOpacity >= 0.1 && heroOpacity <= 1 ? { opacity: heroOpacity } : undefined;
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -89,6 +92,7 @@ export default function EditableImage({ page, fieldKey, src, variant = 'block', 
           fetchPriority="high"
           decoding="async"
           className={`${className} ${tinted ? 'hh-duotone' : ''}`.trim()}
+          style={coverStyle}
           {...rest}
         />
         {controls}

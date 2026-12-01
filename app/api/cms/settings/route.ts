@@ -35,6 +35,7 @@ const DEFAULT_SETTINGS = [
   { key: 'theme_caps',       label: 'Étiquettes en capitales',    group_name: 'theme',    type: 'text',     value: '' },
   { key: 'illustration_pack', label: "Pack d'illustrations",   group_name: 'theme',    type: 'text',     value: 'cactus-nuit' },
   { key: 'photo_duotone',    label: 'Effet duotone sur les photos', group_name: 'theme',  type: 'select',   value: 'true', options: ['true', 'false'], optionLabels: ['Oui — photos teintées vert et or (charte)', 'Non — photos en couleurs naturelles'] },
+  { key: 'photo_hero_opacity', label: 'Visibilité des photos de fond (bandeaux)', group_name: 'theme', type: 'select', value: '0.5', options: ['0.2', '0.35', '0.5', '0.65', '0.8'], optionLabels: ['Discrète (ancien réglage)', 'Légère', 'Marquée (recommandé)', 'Forte', 'Très forte (texte moins lisible)'] },
   // Branding
   { key: 'logo_url',           label: 'Logo du site (image)',       group_name: 'branding', type: 'image',    value: '' },
   { key: 'logo_size',          label: 'Taille du logo (px)',        group_name: 'branding', type: 'text',     value: '52' },
