@@ -3,6 +3,8 @@
 import SiteLogo, { logoPx, resolveLogo } from '@/components/SiteLogo';
 import { THEMES } from '@/components/DynamicTheme';
 import { THEME_PACKS, DEFAULT_PACK_ID } from '@/lib/theme-packs';
+import PhotoBackgroundPanel from '@/components/cms/admin/PhotoBackgroundPanel';
+import { HERO_PHOTO_KEYS } from '@/lib/hero-photo';
 import TypographyPanel from '@/components/cms/admin/TypographyPanel';
 import { SEARCH_CONSOLE_PROPERTY_DEFAULT } from '@/lib/search-console';
 import { lbl, inp } from '@/components/cms/admin/styles';
@@ -186,6 +188,7 @@ export default function SettingsTab({ loadingSettings, settingsGroup, setSetting
                           );
                         })}
                       </div>
+                      <PhotoBackgroundPanel settings={editedSettings} onChange={(k, v) => setEditedSettings(p => ({ ...p, [k]: v }))} />
                       <TypographyPanel settings={editedSettings} onChange={(k, v) => setEditedSettings(p => ({ ...p, [k]: v }))} />
                       {/* ── PACK D'ILLUSTRATIONS ── */}
                       <div style={{ marginBottom: '1.5rem' }}>
@@ -338,7 +341,7 @@ export default function SettingsTab({ loadingSettings, settingsGroup, setSetting
                   )}
 
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '1.1rem' }}>
-                    {settingsGroup !== 'visibility' && settingsGroup !== 'ai-robots' && groupItems.filter(s => !(settingsGroup === 'branding' && BRANDING_PANEL_KEYS.includes(s.key))).map(s => {
+                    {settingsGroup !== 'visibility' && settingsGroup !== 'ai-robots' && groupItems.filter(s => !(settingsGroup === 'branding' && BRANDING_PANEL_KEYS.includes(s.key)) && !(settingsGroup === 'theme' && HERO_PHOTO_KEYS.includes(s.key))).map(s => {
                       const field = s as { key: string; label: string; type: string; options?: string[]; optionLabels?: string[]; placeholder?: string };
                       return (
                       <div key={s.key}>

@@ -5,6 +5,7 @@ import { DEFAULT_CONTACT_EMAIL } from '@/lib/site-contact'
 import { CALENDLY_BASE_DEFAULT, CALENDLY_EVENT_PLACEHOLDER } from '@/lib/calendly-config';
 import { EMAIL_SUBJECT_DEFAULTS, EMAIL_SUBJECT_SETTING } from '@/lib/email-subjects';
 import { DEFAULT_LANGUAGES, DEFAULT_PERSON_JOB_TITLE, DEFAULT_PERSON_NAME, DEFAULT_SEO_KEYWORDS } from '@/lib/site-seo';
+import { HERO_BLUR_LABELS, HERO_BLUR_OPTIONS, HERO_OPACITY_LABELS, HERO_OPACITY_OPTIONS, HERO_PHOTO_PAGES, HERO_POSITION_LABELS, HERO_POSITION_OPTIONS, heroOpacityKey } from '@/lib/hero-photo';
 import { SITE_URL } from '@/lib/site-url';
 
 function getSupabase() {
@@ -13,6 +14,14 @@ function getSupabase() {
   if (!url || !key) return null;
   return createClient(url, key);
 }
+
+const PHOTO_HERO_SETTINGS = [
+  { key: 'photo_hero_opacity', label: 'Visibilité des photos de fond (bandeaux)', group_name: 'theme', type: 'select', value: '0.5', options: HERO_OPACITY_OPTIONS, optionLabels: HERO_OPACITY_LABELS },
+  { key: 'photo_hero_blur', label: 'Flou des photos de fond', group_name: 'theme', type: 'select', value: '0', options: HERO_BLUR_OPTIONS, optionLabels: HERO_BLUR_LABELS },
+  { key: 'photo_hero_position', label: 'Cadrage des photos de fond', group_name: 'theme', type: 'select', value: 'center', options: HERO_POSITION_OPTIONS, optionLabels: HERO_POSITION_LABELS },
+  // « » = suit le réglage général ; sinon visibilité propre à la page
+  ...HERO_PHOTO_PAGES.map(p => ({ key: heroOpacityKey(p.key), label: `Visibilité de la photo — ${p.label}`, group_name: 'theme', type: 'select', value: '', options: ['', ...HERO_OPACITY_OPTIONS], optionLabels: ['Comme le réglage général', ...HERO_OPACITY_LABELS] })),
+]
 
 const DEFAULT_SETTINGS = [
   // Thème
@@ -35,7 +44,7 @@ const DEFAULT_SETTINGS = [
   { key: 'theme_caps',       label: 'Étiquettes en capitales',    group_name: 'theme',    type: 'text',     value: '' },
   { key: 'illustration_pack', label: "Pack d'illustrations",   group_name: 'theme',    type: 'text',     value: 'cactus-nuit' },
   { key: 'photo_duotone',    label: 'Effet duotone sur les photos', group_name: 'theme',  type: 'select',   value: 'true', options: ['true', 'false'], optionLabels: ['Oui — photos teintées vert et or (charte)', 'Non — photos en couleurs naturelles'] },
-  { key: 'photo_hero_opacity', label: 'Visibilité des photos de fond (bandeaux)', group_name: 'theme', type: 'select', value: '0.5', options: ['0.2', '0.35', '0.5', '0.65', '0.8'], optionLabels: ['Discrète (ancien réglage)', 'Légère', 'Marquée (recommandé)', 'Forte', 'Très forte (texte moins lisible)'] },
+  ...PHOTO_HERO_SETTINGS,
   // Branding
   { key: 'logo_url',           label: 'Logo du site (image)',       group_name: 'branding', type: 'image',    value: '' },
   { key: 'logo_size',          label: 'Taille du logo (px)',        group_name: 'branding', type: 'text',     value: '52' },

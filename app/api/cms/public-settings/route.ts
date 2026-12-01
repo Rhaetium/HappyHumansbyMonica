@@ -1,3 +1,4 @@
+import { HERO_PHOTO_KEYS } from '@/lib/hero-photo';
 import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { DEFAULT_CONTACT_EMAIL } from '@/lib/site-contact';
@@ -19,7 +20,7 @@ export async function GET() {
     .from('cms_settings_kv')
     .select('key, value')
     .in('key', [
-      'logo_url', 'logo_size', 'logo_shape', 'logo_position', 'logo_footer_size', 'logo_footer_url', 'logo_show_name', 'photo_duotone', 'photo_hero_opacity', 'site_name', 'tagline',
+      'logo_url', 'logo_size', 'logo_shape', 'logo_position', 'logo_footer_size', 'logo_footer_url', 'logo_show_name', 'photo_duotone', ...HERO_PHOTO_KEYS, 'site_name', 'tagline',
       'theme_preset', 'theme_primary', 'theme_accent', 'theme_dark', 'theme_light', 'theme_bg', 'theme_text', 'favicon_url',
       'theme_font_heading', 'theme_font_body',
       'illustration_pack',
