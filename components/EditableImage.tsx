@@ -1,4 +1,5 @@
 'use client';
+import { heroPhotoStyle } from '@/lib/hero-photo';
 import { useRef, useState } from 'react';
 import { useOptionalInlineEdit } from '@/contexts/InlineEditContext';
 import { uploadImage } from '@/lib/upload-client';
@@ -31,6 +32,8 @@ export default function EditableImage({ page, fieldKey, src, variant = 'block', 
   const edit = useOptionalInlineEdit();
   const siteSettings = useSiteSettings();
   const tinted = duotone && siteSettings.photo_duotone !== 'false';
+  // Visibilité, flou et cadrage des photos de fond des bandeaux (réglables : Paramètres → Thème & Couleurs)
+  const coverStyle = duotone ? heroPhotoStyle(siteSettings, page) : undefined;
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -89,6 +92,7 @@ export default function EditableImage({ page, fieldKey, src, variant = 'block', 
           fetchPriority="high"
           decoding="async"
           className={`${className} ${tinted ? 'hh-duotone' : ''}`.trim()}
+          style={coverStyle}
           {...rest}
         />
         {controls}
