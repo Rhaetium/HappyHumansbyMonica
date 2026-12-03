@@ -3,7 +3,7 @@
 import { lbl, inp } from '@/components/cms/admin/styles';
 import {
   HERO_BLUR_LABELS, HERO_BLUR_OPTIONS, HERO_OPACITY_LABELS, HERO_OPACITY_OPTIONS, HERO_PHOTO_PAGES,
-  HERO_POSITION_LABELS, HERO_STYLE_LABELS, HERO_STYLE_OPTIONS, HERO_VEIL_LABELS, HERO_VEIL_OPTIONS, HERO_POSITION_OPTIONS, heroOpacityKey, heroPhotoStyle,
+  HERO_POSITION_LABELS, HERO_STYLE_LABELS, HERO_STYLE_OPTIONS, HERO_VEIL_DEFAULT, heroVeilValue, HERO_POSITION_OPTIONS, heroOpacityKey, heroPhotoStyle,
 } from '@/lib/hero-photo';
 
 type Props = {
@@ -42,16 +42,14 @@ export default function PhotoBackgroundPanel({ settings, onChange }: Props) {
           </select>
         </div>
         <div>
-          <label style={lbl} htmlFor="set-hero_veil">Halo derrière le texte (fond blanc)</label>
-          <select id="set-hero_veil" value={get('hero_veil', '0.55')} onChange={e => onChange('hero_veil', e.target.value)} style={{ ...inp, cursor: 'pointer' }}>
-            {HERO_VEIL_OPTIONS.map((o, i) => <option key={o} value={o}>{HERO_VEIL_LABELS[i]}</option>)}
-          </select>
+          <label style={lbl} htmlFor="set-hero_veil">Halo derrière le texte (fond blanc) : {Math.round(Number(heroVeilValue(get('hero_veil', HERO_VEIL_DEFAULT))) * 100)} %</label>
+          <input id="set-hero_veil" type="range" min={0} max={1} step={0.05} value={heroVeilValue(get('hero_veil', HERO_VEIL_DEFAULT))} onChange={e => onChange('hero_veil', e.target.value)} style={{ width: '100%' }} />
+          <p style={{ margin: 0, fontSize: '.75rem', color: '#777' }}>0 % = photo entière, 100 % = texte très lisible.</p>
         </div>
         <div>
-          <label style={lbl} htmlFor="set-photo_hero_opacity">Visibilité (toutes les pages)</label>
-          <select id="set-photo_hero_opacity" value={get('photo_hero_opacity', '0.5')} onChange={e => onChange('photo_hero_opacity', e.target.value)} style={{ ...inp, cursor: 'pointer' }}>
-            {HERO_OPACITY_OPTIONS.map((o, i) => <option key={o} value={o}>{HERO_OPACITY_LABELS[i]}</option>)}
-          </select>
+          <label style={lbl} htmlFor="set-photo_hero_opacity">Visibilité de la photo (toutes les pages) : {Math.round(Number(get('photo_hero_opacity', '0.5')) * 100)} %</label>
+          <input id="set-photo_hero_opacity" type="range" min={0.1} max={1} step={0.05} value={Number(get('photo_hero_opacity', '0.5')) || 0.5} onChange={e => onChange('photo_hero_opacity', e.target.value)} style={{ width: '100%' }} />
+          <p style={{ margin: 0, fontSize: '.75rem', color: '#777' }}>Plus haut = photo plus nette (texte moins lisible).</p>
         </div>
         <div>
           <label style={lbl} htmlFor="set-photo_hero_blur">Flou</label>

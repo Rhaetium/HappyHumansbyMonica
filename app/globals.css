@@ -179,14 +179,7 @@ html[data-hero="light"] .hh-hero a.border:hover { color: #1c1917; border-color: 
 /* Voile devant la photo : un simple halo blanc derrière le texte (centre du bandeau) ;
    les bords de la photo restent nets et colorés. */
 html[data-hero="light"] .hh-hero .hh-hero-veil {
-  background-image: radial-gradient(ellipse 55% 60% at 50% 50%, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 100%);
-}
-html[data-hero-veil="0"] .hh-hero .hh-hero-veil { background-image: none !important; }
-html[data-hero-veil="0.3"][data-hero="light"] .hh-hero .hh-hero-veil {
-  background-image: radial-gradient(ellipse 55% 60% at 50% 50%, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0) 100%);
-}
-html[data-hero-veil="0.8"][data-hero="light"] .hh-hero .hh-hero-veil {
-  background-image: radial-gradient(ellipse 65% 70% at 50% 50%, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0) 100%);
+  background-image: radial-gradient(ellipse 60% 65% at 50% 50%, rgb(255 255 255 / var(--hh-hero-veil, 0.55)), rgb(255 255 255 / 0) 100%);
 }
 
 /* ── Forme générale (Paramètres → Thème & Couleurs → « Forme » ; attributs posés par app/layout.tsx) ──

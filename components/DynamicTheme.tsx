@@ -49,7 +49,7 @@ export default function DynamicTheme() {
         });
         document.documentElement.setAttribute('data-theme', id);
         document.documentElement.setAttribute('data-hero', settings.hero_style === 'dark' ? 'dark' : 'light');
-        document.documentElement.setAttribute('data-hero-veil', heroVeilValue(settings.hero_veil));
+        document.documentElement.style.setProperty('--hh-hero-veil', heroVeilValue(settings.hero_veil));
         UI_STYLE_SETTINGS.forEach(u => document.documentElement.setAttribute(u.attr, uiStyleValue(u, settings[u.key])));
 
         let styleEl = document.getElementById('hh-dynamic-theme') as HTMLStyleElement | null;

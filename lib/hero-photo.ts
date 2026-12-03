@@ -23,10 +23,12 @@ export const HERO_POSITION_LABELS = ['Centrée', 'Plutôt le haut de la photo', 
 
 export const HERO_STYLE_OPTIONS = ['light', 'dark']
 export const HERO_STYLE_LABELS = ['Blanc — texte sombre', 'Sombre — texte clair']
-/** Halo blanc derrière le texte des bandeaux blancs (0 = aucun, la photo reste entière). */
-export const HERO_VEIL_OPTIONS = ['0', '0.3', '0.55', '0.8']
-export const HERO_VEIL_LABELS = ['Aucun (photo entière)', 'Léger', 'Moyen (recommandé)', 'Fort (texte très lisible)']
-export const heroVeilValue = (v: string | undefined) => (v && HERO_VEIL_OPTIONS.includes(v) ? v : '0.55')
+/** Halo blanc derrière le texte des bandeaux blancs : 0 = aucun (photo entière) à 1 = très marqué. Curseur de l'admin. */
+export const HERO_VEIL_DEFAULT = '0.55'
+export const heroVeilValue = (v: string | undefined): string => {
+  const n = v === undefined || v === '' ? NaN : Number(v)
+  return Number.isFinite(n) ? String(Math.min(1, Math.max(0, Math.round(n * 100) / 100))) : HERO_VEIL_DEFAULT
+}
 
 export const heroOpacityKey = (page: string) => `photo_hero_opacity_${page}`
 
