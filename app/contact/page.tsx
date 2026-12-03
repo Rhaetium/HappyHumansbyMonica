@@ -32,13 +32,13 @@ export default function ContactPage() {
       <Header />
       <main>
         {/* HERO */}
-        <section className="relative flex h-[40vh] items-end overflow-hidden bg-stone-900">
+        <section className="hh-hero relative flex h-[40vh] items-end overflow-hidden bg-stone-900">
           <EditableImage page="contact" fieldKey="hero_image" variant="cover" duotone
             src={c.hero_image || CONTACT_DEFAULTS.hero_image}
             alt={c.t_espace_d_echange_calme}
             className="absolute inset-0 h-full w-full object-cover opacity-20"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
+          <div className="hh-hero-veil absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
           <div className="relative z-10 max-w-3xl px-6 pb-12 md:px-16 md:pb-20">
             <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-amber-300">{c.get('hero_badge')}</p>
             <h1 className="text-4xl font-serif font-light leading-[1.1] text-white md:text-5xl">{c.get('page_title')}</h1>

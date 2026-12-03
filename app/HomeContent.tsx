@@ -88,13 +88,13 @@ export default function LandingPage({ faq = [] }: { faq?: HomeFaqItem[] }) {
   // ── Sections de la page : ordre et affichage modifiables dans le CMS (admin → page → Structure) ──
   const sections: Record<string, ReactNode> = {
     hero: (
-      <section className="relative overflow-hidden bg-stone-900 px-6 py-24 text-center md:py-36 md:px-10">
+      <section className="hh-hero relative overflow-hidden bg-stone-900 px-6 py-24 text-center md:py-36 md:px-10">
         <EditableImage page="home" fieldKey="hero_image" variant="cover" duotone
           src={c.hero_image}
           alt={c.t_bureau_elegant_avec_lumiere}
           className="absolute inset-0 h-full w-full object-cover opacity-20"
         />
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(43,111,98,0.35),transparent_50%),radial-gradient(circle_at_bottom_left,rgba(182,140,94,0.2),transparent_40%)]" />
+        <div className="hh-hero-veil absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(43,111,98,0.35),transparent_50%),radial-gradient(circle_at_bottom_left,rgba(182,140,94,0.2),transparent_40%)]" />
         <div className="relative mx-auto max-w-3xl">
           <p className="mb-5 text-xs font-bold uppercase tracking-[0.25em] text-amber-400">
             {c.get('hero_badge')}

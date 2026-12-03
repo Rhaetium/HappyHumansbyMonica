@@ -59,13 +59,13 @@ export default function BlogClientPage({ posts }: Props) {
 
   return (
     <main className="min-h-screen bg-[#f7f5f1]">
-      <section className="relative overflow-hidden bg-stone-950 px-4 py-24 text-white md:py-28">
+      <section className="hh-hero relative overflow-hidden bg-stone-950 px-4 py-24 text-white md:py-28">
         <EditableImage page="blog" fieldKey="hero_image" variant="cover" duotone
           src={c.hero_image}
           alt={c.t_ecriture_et_reflexion}
           className="absolute inset-0 h-full w-full object-cover opacity-25"
         />
-        <div className="absolute inset-0 bg-gradient-to-br from-stone-950/80 via-stone-900/75 to-amber-950/65" />
+        <div className="hh-hero-veil absolute inset-0 bg-gradient-to-br from-stone-950/80 via-stone-900/75 to-amber-950/65" />
         <div className="relative mx-auto max-w-4xl text-center">
           <p className="mb-4 text-xs font-semibold uppercase tracking-[0.24em] text-amber-300">{c.get('hero_badge')}</p>
           <h1 className="mb-6 text-5xl font-serif font-light leading-tight md:text-7xl whitespace-pre-line">

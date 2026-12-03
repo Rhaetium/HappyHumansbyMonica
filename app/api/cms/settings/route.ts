@@ -16,6 +16,7 @@ function getSupabase() {
 }
 
 const PHOTO_HERO_SETTINGS = [
+  { key: 'hero_style', label: 'Fond des bandeaux (en-têtes de page)', group_name: 'theme', type: 'select', value: 'light', options: ['light', 'dark'], optionLabels: ['Blanc — texte sombre, voile léger sur la photo', 'Sombre — texte clair, voile foncé'] },
   { key: 'photo_hero_opacity', label: 'Visibilité des photos de fond (bandeaux)', group_name: 'theme', type: 'select', value: '0.5', options: HERO_OPACITY_OPTIONS, optionLabels: HERO_OPACITY_LABELS },
   { key: 'photo_hero_blur', label: 'Flou des photos de fond', group_name: 'theme', type: 'select', value: '0', options: HERO_BLUR_OPTIONS, optionLabels: HERO_BLUR_LABELS },
   { key: 'photo_hero_position', label: 'Cadrage des photos de fond', group_name: 'theme', type: 'select', value: 'center', options: HERO_POSITION_OPTIONS, optionLabels: HERO_POSITION_LABELS },

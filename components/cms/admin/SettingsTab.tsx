@@ -12,6 +12,7 @@ import { BRANDING_PANEL_KEYS, SETTINGS_GROUPS } from '@/components/cms/admin/con
 import { MaintenanceModeToggle } from '@/components/cms/admin/MaintenanceModeToggle';
 import type { ChangeEvent, Dispatch, SetStateAction } from 'react';
 import type { Setting } from '@/components/cms/admin/types';
+import { isWideLogo, readImageSize, WIDE_LOGO_SETTINGS } from '@/lib/logo-shape';
 
 type Props = {
   loadingSettings: boolean;
@@ -27,6 +28,15 @@ type Props = {
 
 /** Onglet « settings » de l'admin du CMS (déplacé de app/cms-admin/page.tsx, JSX inchangé). */
 export default function SettingsTab({ loadingSettings, settingsGroup, setSettingsGroup, settings, editedSettings, setEditedSettings, handleImageFile, saveSettings, savingSettings }: Props) {
+  // Envoi d'un logo : s'il est large (une seule ligne), il passe aussi en « sans découpe » et sans le nom répété à côté.
+  const uploadLogo = (e: ChangeEvent<HTMLInputElement>, key: string) => {
+    const file = e.target.files?.[0];
+    const size = file ? readImageSize(file) : Promise.resolve(null);
+    return handleImageFile(e, async url => {
+      const wide = isWideLogo(await size);
+      setEditedSettings(p => ({ ...p, [key]: url, ...(wide ? WIDE_LOGO_SETTINGS : {}) }));
+    });
+  };
   return (
     <div>
       {loadingSettings ? <p style={{ textAlign: 'center', color: '#888', padding: '3rem' }}>Chargement…</p> : (
@@ -79,7 +89,7 @@ export default function SettingsTab({ loadingSettings, settingsGroup, setSetting
                           <label style={{ padding: '.5rem 1rem', background: '#2d5f54', color: 'white', borderRadius: '.4rem', cursor: 'pointer', fontSize: '.85rem', display: 'inline-flex', alignItems: 'center', gap: '.4rem' }}>
                             ⬆ Upload logo
                             <input type="file" accept="image/*" style={{ display: 'none' }}
-                              onChange={e => handleImageFile(e, url => setEditedSettings(p => ({ ...p, logo_url: url })))} />
+                              onChange={e => uploadLogo(e, 'logo_url')} />
                           </label>
                           <input type="text" value={editedSettings['logo_url'] || ''} placeholder="Ou coller une URL d'image"
                             onChange={e => setEditedSettings(p => ({ ...p, logo_url: e.target.value }))}
@@ -357,7 +367,7 @@ export default function SettingsTab({ loadingSettings, settingsGroup, setSetting
                               <label style={{ padding: '.5rem 1rem', background: '#2d5f54', color: 'white', borderRadius: '.4rem', cursor: 'pointer', fontSize: '.85rem' }}>
                                 ⬆️ Choisir une image
                                 <input type="file" accept="image/*" style={{ display: 'none' }}
-                                  onChange={e => handleImageFile(e, url => setEditedSettings(prev => ({ ...prev, [s.key]: url })))} />
+                                  onChange={e => (s.key === 'logo_url' || s.key === 'logo_footer_url' ? uploadLogo(e, s.key) : handleImageFile(e, url => setEditedSettings(prev => ({ ...prev, [s.key]: url }))))} />
                               </label>
                               <input id={`set-${s.key}`} value={editedSettings[s.key] || ''} onChange={e => setEditedSettings(prev => ({ ...prev, [s.key]: e.target.value }))} style={{ ...inp, flex: 1 }} placeholder="Ou coller une URL..." />
                               {editedSettings[s.key] && <button onClick={() => setEditedSettings(prev => ({ ...prev, [s.key]: '' }))} style={{ padding: '.5rem .8rem', background: '#fee', color: '#c0392b', border: '1px solid #fcc', borderRadius: '.4rem', cursor: 'pointer', fontSize: '.85rem' }}>✕ Supprimer</button>}

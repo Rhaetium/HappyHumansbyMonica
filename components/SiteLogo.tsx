@@ -41,6 +41,24 @@ export function resolveLogo(
 const RADIUS: Record<LogoShape, string> = { circle: '50%', rounded: '12px', square: '0' }
 
 /**
+ * Un logo « sans découpe » est souvent très large (« HAPPY HUMANS » sur une seule ligne, comme celui de la charte) :
+ * on lui laisse plus de place qu'à un logo carré, que ce soit le logo de la charte ou un logo envoyé dans le CMS.
+ */
+/** Largeur maximale, en multiples de la hauteur : 5,5 garde les petits visages des deux « A » lisibles. */
+const WORDMARK_MAX_RATIO = 5.5
+
+/**
+ * Largeur d'un logo « sans découpe » :
+ *  - jamais plus de 62 % de l'écran (sur mobile, il ne doit pas pousser le bouton du menu hors de l'en-tête) ;
+ *  - dans l'en-tête, dès que le menu complet s'affiche (≥ 1024 px), la place qui reste après le menu :
+ *    100vw − 990 px (mesuré avec les 7 liens et le bouton « Réserver »), entre 118 px et la largeur maximale.
+ *    Avant : à 1024–1280 px le logo touchait « Coaching » et le menu passait sur plusieurs lignes.
+ * Les classes sont écrites en entier pour que Tailwind les détecte.
+ */
+const WORDMARK_WIDTH_CLASS = 'max-w-[min(var(--hh-logo-max),62vw)]'
+const WORDMARK_WIDTH_CLASS_WITH_NAV = 'lg:max-w-[clamp(118px,calc(100vw-990px),var(--hh-logo-max))]'
+
+/**
  * Logo du site : l'image téléversée dans le CMS (Paramètres → Logo & Identité), sinon le logo d'origine.
  * Formes « cercle » et « arrondi » : l'image est découpée au carré. « Sans découpe » : l'image garde ses
  * proportions (utile pour un logo large).
@@ -51,24 +69,32 @@ export default function SiteLogo({
   shape = 'circle',
   alt = '',
   className = '',
+  withNav = false,
 }: {
   url?: string
   size?: number
   shape?: LogoShape
   alt?: string
   className?: string
+  /** Logo placé à côté du menu (en-tête) : le logo de la charte rétrécit entre 1024 et 1280 px pour laisser la place au menu. */
+  withNav?: boolean
 }) {
   // adresse dont le chargement a échoué : on revient alors au logo d'origine (sans effet, sans état à réinitialiser)
   const [failedUrl, setFailedUrl] = useState<string | undefined>()
 
   if (!url || failedUrl === url) return <LogoSVG size={size} className={className} />
 
+  const wordmark = shape === 'square'
+  const classes = wordmark ? `${className} ${WORDMARK_WIDTH_CLASS}${withNav ? ` ${WORDMARK_WIDTH_CLASS_WITH_NAV}` : ''}`.trim() : className
+
   const style: React.CSSProperties =
     shape === 'square'
-      ? { height: size, width: 'auto', maxWidth: size * 4, objectFit: 'contain' }
+      ? wordmark
+        ? ({ height: size, width: 'auto', objectFit: 'contain', '--hh-logo-max': `${Math.round(size * WORDMARK_MAX_RATIO)}px` } as React.CSSProperties)
+        : { height: size, width: 'auto', maxWidth: size * 4, objectFit: 'contain' }
       : { height: size, width: size, borderRadius: RADIUS[shape], objectFit: 'cover' }
 
   return (
-    <img src={url} alt={alt} style={style} className={className} onError={() => setFailedUrl(url)} />
+    <img src={url} alt={alt} style={style} className={classes} onError={() => setFailedUrl(url)} />
   )
 }

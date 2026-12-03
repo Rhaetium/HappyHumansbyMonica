@@ -12,14 +12,14 @@ Le **pied de page a son propre logo**, en version claire (le fond est vert fonc�
 2. **⬆ Upload logo** → choisissez votre image. L'aperçu en haut de la page montre le résultat tel qu'il sera sur le site.
 3. Réglez à votre goût :
    - **Taille** (curseur ou boutons XS → XL) ;
-   - **Forme** : *Cercle* ou *Arrondi* (l'image est recadrée au carré) ou *Sans découpe* (le logo garde ses proportions : à choisir pour un logo large) ;
+   - **Forme** : *Cercle* ou *Arrondi* (l'image est recadrée au carré) ou *Sans découpe* (le logo garde ses proportions : à choisir pour un logo large). **Un logo large (écrit sur une seule ligne, comme « HAPPY HUMANS ») passe tout seul en « sans découpe » et sans le nom répété à côté dès que vous l'envoyez** ; vous pouvez le changer ensuite ;
    - **Position** : à gauche ou centré ;
    - **Afficher le nom à côté du logo** : choisissez *Non* si votre logo contient déjà le nom « Happy Humans ».
 4. Cliquez **Sauvegarder** (bouton en haut de la page). Le logo change aussi dans le pied de page.
 
 > Si c'est encore un ancien logo qui s'affiche : dans **Logo & Identité**, cliquez la croix rouge ✕ à côté de l'adresse du logo, puis **Sauvegarder** : le logo de la charte revient.
 >
-> Conseil : un PNG à fond transparent, d'au moins 200 × 200 px, donne le meilleur rendu. Pour revenir au logo d'origine : cliquez la croix rouge ✕ à côté de l'adresse de l'image, puis **Sauvegarder**.
+> Conseil : un PNG à **fond transparent** donne le meilleur rendu (au moins 200 × 200 px pour un logo carré, au moins 1 200 px de large pour un logo sur une ligne). Une image à fond blanc dessinerait un rectangle blanc sur les fonds colorés. Le pied de page est vert foncé : envoyez-y une version claire (voir plus bas). Pour revenir au logo d'origine : cliquez la croix rouge ✕ à côté de l'adresse de l'image, puis **Sauvegarder**.
 
 ## 2. Changer une photo
 **Le plus simple, directement sur le site** : bouton **✏️ Éditer** → sur chaque photo, un bouton **📷 Changer la photo** apparaît (coin en haut à droite) → choisissez la photo → **Enregistrer le brouillon** → **Publier**.

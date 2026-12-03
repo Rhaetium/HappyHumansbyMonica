@@ -47,13 +47,13 @@ export default function CoachingPage() {
   // ── Sections de la page : ordre et affichage modifiables dans le CMS (admin → page → Structure) ──
   const sections: Record<string, ReactNode> = {
     hero: (
-      <section className="relative overflow-hidden bg-stone-900 px-6 py-24 text-center md:py-32 md:px-10">
+      <section className="hh-hero relative overflow-hidden bg-stone-900 px-6 py-24 text-center md:py-32 md:px-10">
         <EditableImage page="coaching" fieldKey="hero_image" variant="cover" duotone
           src={c.hero_image}
           alt={c.t_bureau_elegant_ambiance_coaching}
           className="absolute inset-0 h-full w-full object-cover opacity-20"
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-stone-900/60 via-stone-900/40 to-stone-900/70" />
+        <div className="hh-hero-veil absolute inset-0 bg-gradient-to-b from-stone-900/60 via-stone-900/40 to-stone-900/70" />
         <div className="relative mx-auto max-w-3xl">
           <p className="mb-4 text-xs font-bold uppercase tracking-[0.25em] text-amber-400">{c.get('hero_badge')}</p>
           <h1 className="text-4xl font-serif font-light leading-tight text-white md:text-6xl">{c.get('hero_title')}</h1>

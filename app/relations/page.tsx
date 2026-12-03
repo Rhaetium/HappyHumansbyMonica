@@ -156,7 +156,7 @@ export default function RelationsPage() {
   // ── Sections de la page : ordre et affichage modifiables dans le CMS (admin → page → Structure) ──
   const sections: Record<string, ReactNode> = {
     hero: (
-      <section className="relative overflow-hidden bg-stone-900 px-6 py-24 md:py-36 md:px-10 text-center">
+      <section className="hh-hero relative overflow-hidden bg-stone-900 px-6 py-24 md:py-36 md:px-10 text-center">
         <EditableImage page="relations" fieldKey="hero_image" variant="cover" duotone
           src={c.hero_image}
           alt={c.t_connexion_humaine_mains_tendues}
