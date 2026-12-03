@@ -1,6 +1,7 @@
 import { SITE_URL } from './site-url';
 import { DEFAULT_CONTACT_EMAIL } from './site-contact';
 import { loadConnectionEnv } from './connections';
+import { emailPalette, emailText, fillText, type EmailSettings, type EmailTextId } from './email-texts';
 
 // Envoi d'email via Brevo — utilisé directement côté serveur (pas d'appel HTTP à soi-même)
 export async function sendEmail({ to, subject, html }: { to: string; subject: string; html: string }) {
@@ -44,40 +45,74 @@ export function esc(value: unknown): string {
     .replace(/'/g, '&#39;')
 }
 
-export function bookingConfirmationHtml(data: { name?: string; date?: string; time?: string; slot_type?: string }) {
+type Kv = EmailSettings
+
+export function bookingConfirmationHtml(data: { name?: string; date?: string; time?: string; slot_type?: string }, kv: Kv = {}) {
+  const p = emailPalette(kv);
+  const t = (id: EmailTextId, vars: Record<string, string> = {}) => fillText(esc(emailText(id, kv)), vars);
+  const date = data.date ? ` ${t('booking_date', { date: `<strong>${esc(data.date)}</strong>`, time: `<strong>${esc(data.time)}</strong>` })}` : '';
   return `
-    <div style="font-family:Georgia,serif;max-width:560px;margin:0 auto;padding:40px 20px;color:#1a1a1a">
-      <p style="font-size:13px;color:#2d5f54;letter-spacing:2px;text-transform:uppercase;margin-bottom:8px">Happy Humans</p>
-      <h1 style="font-size:26px;font-weight:400;margin:0 0 24px">Votre demande a bien été reçue.</h1>
+    <div style="font-family:Georgia,serif;max-width:560px;margin:0 auto;padding:40px 20px;color:${p.text}">
+      <p style="font-size:13px;color:${p.primary};letter-spacing:2px;text-transform:uppercase;margin-bottom:8px">${t('brand')}</p>
+      <h1 style="font-size:26px;font-weight:400;margin:0 0 24px">${t('booking_title')}</h1>
       <p style="font-size:15px;line-height:1.7;color:#444">
-        Merci ${esc(data.name)} — Monica a bien reçu votre demande de séance${data.date ? ` pour le <strong>${esc(data.date)}</strong> à <strong>${data.time || ''}</strong>` : ''}.
+        ${t('booking_intro', { name: esc(data.name) })}${date}
       </p>
-      <p style="font-size:15px;line-height:1.7;color:#444;margin-top:16px">Elle vous confirmera sous 48h à cette adresse.</p>
-      <div style="margin:32px 0;padding:20px 24px;background:#f5f0e8;border-left:3px solid #2d5f54;border-radius:4px">
-        <p style="font-size:13px;color:#2d5f54;margin:0 0 4px;font-weight:600">Séance demandée</p>
-        <p style="font-size:14px;color:#444;margin:0">${data.slot_type === 'discovery' ? 'Séance découverte — Gratuite — 1h' : 'Séance coaching — 1h'}</p>
+      <p style="font-size:15px;line-height:1.7;color:#444;margin-top:16px">${t('booking_followup')}</p>
+      <div style="margin:32px 0;padding:20px 24px;background:${p.bg};border-left:3px solid ${p.primary};border-radius:4px">
+        <p style="font-size:13px;color:${p.primary};margin:0 0 4px;font-weight:600">${t('booking_box_title')}</p>
+        <p style="font-size:14px;color:#444;margin:0">${data.slot_type === 'discovery' ? t('booking_type_discovery') : t('booking_type_coaching')}</p>
       </div>
-      <p style="font-size:13px;color:#c9a96e;margin-top:32px;font-style:italic">— Monica Schneider, Happy Humans</p>
+      <p style="font-size:13px;color:${p.accent};margin-top:32px;font-style:italic">${t('signature')}</p>
     </div>`;
 }
 
-export function contactConfirmationHtml(name: string) {
+export function contactConfirmationHtml(name: string, kv: Kv = {}) {
+  const p = emailPalette(kv);
+  const t = (id: EmailTextId, vars: Record<string, string> = {}) => fillText(esc(emailText(id, kv)), vars);
   return `
-    <div style="font-family:Georgia,serif;max-width:560px;margin:0 auto;padding:40px 20px;color:#1a1a1a">
-      <p style="font-size:13px;color:#2d5f54;letter-spacing:2px;text-transform:uppercase;margin-bottom:8px">Happy Humans</p>
-      <h1 style="font-size:26px;font-weight:400;margin:0 0 24px">Votre message est bien arrivé.</h1>
-      <p style="font-size:15px;line-height:1.7;color:#444">Merci ${esc(name)} — je réponds personnellement sous 48h.</p>
+    <div style="font-family:Georgia,serif;max-width:560px;margin:0 auto;padding:40px 20px;color:${p.text}">
+      <p style="font-size:13px;color:${p.primary};letter-spacing:2px;text-transform:uppercase;margin-bottom:8px">${t('brand')}</p>
+      <h1 style="font-size:26px;font-weight:400;margin:0 0 24px">${t('contact_title')}</h1>
+      <p style="font-size:15px;line-height:1.7;color:#444">${t('contact_intro', { name: esc(name) })}</p>
       <div style="margin:32px 0;text-align:center">
-        <a href="${SITE_URL}/booking" style="display:inline-block;background:#2d5f54;color:white;text-decoration:none;padding:12px 28px;border-radius:24px;font-size:13px;font-weight:600">Réserver une séance →</a>
+        <a href="${SITE_URL}/booking" style="display:inline-block;background:${p.primary};color:white;text-decoration:none;padding:12px 28px;border-radius:24px;font-size:13px;font-weight:600">${t('contact_button')}</a>
       </div>
-      <p style="font-size:13px;color:#c9a96e;margin-top:32px;font-style:italic">— Monica Schneider, Happy Humans</p>
+      <p style="font-size:13px;color:${p.accent};margin-top:32px;font-style:italic">${t('signature')}</p>
     </div>`;
 }
 
-export function adminNotifHtml(data: Record<string, string | undefined>) {
+/** E-mail de bienvenue de la newsletter. */
+export function newsletterWelcomeHtml(kv: Kv = {}) {
+  const p = emailPalette(kv);
+  const host = new URL(SITE_URL).hostname;
+  const t = (id: EmailTextId, vars: Record<string, string> = {}) => fillText(esc(emailText(id, kv)), vars);
+  return `
+    <div style="font-family:Georgia,serif;max-width:580px;margin:0 auto;color:${p.text}">
+      <div style="background:${p.dark};padding:32px 40px;text-align:center">
+        <h1 style="color:${p.bg};font-weight:300;font-size:28px;margin:0;letter-spacing:0.05em">${t('newsletter_title')}</h1>
+        <p style="color:${p.accent};font-size:12px;letter-spacing:0.2em;margin:8px 0 0">${t('newsletter_tagline')}</p>
+      </div>
+      <div style="padding:40px;background:${p.bg}">
+        <p style="font-size:18px;margin:0 0 16px">${t('newsletter_greeting')}</p>
+        <p style="color:#57534e;line-height:1.7;margin:0 0 20px">${t('newsletter_body_1')}</p>
+        <p style="color:#57534e;line-height:1.7;margin:0 0 32px">${t('newsletter_body_2')}</p>
+        <a href="${SITE_URL}/blog" style="display:inline-block;background:${p.primary};color:#fff;text-decoration:none;padding:14px 28px;border-radius:50px;font-size:14px;font-family:sans-serif">${t('newsletter_button')}</a>
+      </div>
+      <div style="padding:24px 40px;background:${p.bg};text-align:center;border-top:1px solid ${p.primary}33">
+        <p style="font-size:12px;color:#78716c;margin:0">
+          ${t('newsletter_footer', { site: esc(host) })}<br/>
+          <a href="${SITE_URL}/mentions-legales" style="color:${p.primary}">${t('newsletter_unsubscribe')}</a> · <a href="${SITE_URL}" style="color:${p.primary}">${esc(host)}</a>
+        </p>
+      </div>
+    </div>`;
+}
+
+export function adminNotifHtml(data: Record<string, string | undefined>, kv: Kv = {}) {
+  const p = emailPalette(kv);
   return `
     <div style="font-family:Arial,sans-serif;max-width:560px;margin:0 auto;padding:32px 20px">
-      <h2 style="color:#2d5f54">Nouvelle demande — ${esc(data.name)}</h2>
+      <h2 style="color:${p.primary}">Nouvelle demande — ${esc(data.name)}</h2>
       <table style="width:100%;border-collapse:collapse;font-size:14px">
         ${Object.entries({ Nom: data.name, Email: data.email, Téléphone: data.phone, Date: data.date ? `${data.date} à ${data.time}` : undefined, Type: data.slot_type, Message: data.message })
           .filter(([, v]) => v)

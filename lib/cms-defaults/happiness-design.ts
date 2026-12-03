@@ -39,6 +39,15 @@ export const HAPPINESS_DESIGN_DEFAULTS: Record<string, string> = {
   tools_claim:       "Happy Humans est la seule pratique de coaching en France qui intègre ces 6 disciplines dans un programme cohérent.",
   // Les 7 outils illustrés (textes fidèles aux slides de la conférence)
   outil_label:       'Outil',
+  // Images des 7 outils : vide = illustration du pack actif (Paramètres → Thème) ; sinon l'image choisie ici
+  outil_1_image: '',
+  outil_2_image: '',
+  outil_3_image: '',
+  outil_4_image: '',
+  outil_5_image: '',
+  outil_6_image: '',
+  outil_7_image: '',
+  outil_7_image_2: '',
   outil_1_title:     'Comprendre : ne croyez pas tout ce que vous pensez',
   outil_1_desc:      'Sortir du pilote automatique, reprendre la main.',
   outil_1_alt:       'Cerveau-cactus : nos pensées ne sont que des alertes de survie',

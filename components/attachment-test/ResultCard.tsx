@@ -104,8 +104,8 @@ export function ResultCard({ result, onRestart, onBook }: ResultCardProps) {
       </div>
 
       {/* Disclaimer */}
-      <div className="bg-amber-500/10 border border-amber-400/30 rounded-2xl p-4">
-        <p className="text-amber-200/80 text-xs leading-relaxed">
+      <div className="bg-[color:color-mix(in_srgb,var(--hh-accent)_10%,transparent)] border border-[color:color-mix(in_srgb,var(--hh-accent)_30%,transparent)] rounded-2xl p-4">
+        <p className="text-[color:color-mix(in_srgb,var(--hh-accent-light)_80%,transparent)] text-xs leading-relaxed">
           <span className="font-semibold"><Icon name="alert" size={16} className="mr-1 inline -mt-0.5" />{c.note_label} </span>
           {result.disclaimer}
         </p>

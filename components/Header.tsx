@@ -8,6 +8,7 @@ import { useOptionalInlineEdit } from '@/contexts/InlineEditContext'
 import NavigationEditor from '@/components/cms/NavigationEditor'
 import Breadcrumb from '@/components/Breadcrumb'
 import LogoQuickEditor from '@/components/cms/LogoQuickEditor'
+import AppearanceQuickEditor from '@/components/cms/AppearanceQuickEditor'
 import SiteLogo, { resolveLogo } from '@/components/SiteLogo'
 import { useSiteSettings } from '@/hooks/useSiteSettings'
 import { UI_LABELS } from '@/lib/ui-labels'
@@ -206,6 +207,7 @@ export default function Header() {
         {editingMenu && menuPanel && (
           <div className="mx-auto max-h-[70vh] max-w-3xl overflow-y-auto rounded-b-2xl border border-t-0 border-stone-200 bg-white p-5 shadow-2xl">
             <LogoQuickEditor />
+            <AppearanceQuickEditor />
             <h3 className="mb-2 text-sm font-bold text-[color:var(--hh-primary)]">🧭 Menu du site</h3>
             <NavigationEditor onSaved={() => undefined} />
           </div>

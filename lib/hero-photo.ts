@@ -21,10 +21,19 @@ export const HERO_BLUR_LABELS = ['Nette', 'Très léger flou', 'Léger flou', 'F
 export const HERO_POSITION_OPTIONS = ['center', 'top', 'bottom']
 export const HERO_POSITION_LABELS = ['Centrée', 'Plutôt le haut de la photo', 'Plutôt le bas de la photo']
 
+export const HERO_STYLE_OPTIONS = ['light', 'dark']
+export const HERO_STYLE_LABELS = ['Blanc — texte sombre', 'Sombre — texte clair']
+/** Halo blanc derrière le texte des bandeaux blancs : 0 = aucun (photo entière) à 1 = très marqué. Curseur de l'admin. */
+export const HERO_VEIL_DEFAULT = '0.55'
+export const heroVeilValue = (v: string | undefined): string => {
+  const n = v === undefined || v === '' ? NaN : Number(v)
+  return Number.isFinite(n) ? String(Math.min(1, Math.max(0, Math.round(n * 100) / 100))) : HERO_VEIL_DEFAULT
+}
+
 export const heroOpacityKey = (page: string) => `photo_hero_opacity_${page}`
 
 /** Tous les réglages de photo de fond (affichés par un panneau dédié, pas dans la liste générale). */
-export const HERO_PHOTO_KEYS = ['photo_hero_opacity', 'photo_hero_blur', 'photo_hero_position', ...HERO_PHOTO_PAGES.map(p => heroOpacityKey(p.key))]
+export const HERO_PHOTO_KEYS = ['hero_style', 'hero_veil', 'photo_hero_opacity', 'photo_hero_blur', 'photo_hero_position', ...HERO_PHOTO_PAGES.map(p => heroOpacityKey(p.key))]
 
 const num = (v: string | undefined): number | null => {
   if (v === undefined || v === '') return null

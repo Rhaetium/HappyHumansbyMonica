@@ -145,3 +145,30 @@ describe('fetchOverview', () => {
     await expect(fetchOverview(KEY, {}, f as unknown as typeof fetch)).rejects.toThrow('Aucun projet')
   })
 })
+
+describe('serveur MCP avec session obligatoire', () => {
+  const ok = (body: unknown, headers: Record<string, string> = {}) =>
+    new Response(JSON.stringify(body), { status: 200, headers: { 'Content-Type': 'application/json', ...headers } })
+
+  it('ouvre une session (initialize) puis réessaie quand Searchable la réclame', async () => {
+    const calls: { method: string; session: string | null }[] = []
+    const f = vi.fn(async (_url: unknown, init?: RequestInit) => {
+      const payload = JSON.parse(String(init?.body))
+      const session = new Headers(init?.headers).get('Mcp-Session-Id')
+      calls.push({ method: payload.method, session })
+      if (payload.method === 'initialize') return ok({ jsonrpc: '2.0', id: 0, result: {} }, { 'Mcp-Session-Id': 'abc123' })
+      if (payload.method === 'notifications/initialized') return new Response(null, { status: 202 })
+      if (!session) return new Response('{"error":"Missing session"}', { status: 400 })
+      return ok({ jsonrpc: '2.0', id: 1, result: { structuredContent: { projects: [] } } })
+    })
+    const r = await callTool('sea_x', 'list_projects', {}, f as unknown as typeof fetch)
+    expect(r).toEqual({ projects: [] })
+    expect(calls.map(c => c.method)).toEqual(['tools/call', 'initialize', 'notifications/initialized', 'tools/call'])
+    expect(calls[3].session).toBe('abc123')
+  })
+  it('ne réessaie pas quand la clé est refusée', async () => {
+    const f = vi.fn(async () => new Response('', { status: 401 }))
+    await expect(callTool('sea_x', 'list_projects', {}, f as unknown as typeof fetch)).rejects.toMatchObject({ status: 401 })
+    expect(f).toHaveBeenCalledTimes(1)
+  })
+})

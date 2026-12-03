@@ -22,6 +22,8 @@ import {
 import { extractVerificationToken } from '@/lib/search-console';
 import { SITE_URL } from '@/lib/site-url';
 import { resolveFromEnvironment } from '@/lib/analytics-ids';
+import { uiStyleAttributes } from '@/lib/ui-style';
+import { heroVeilValue } from '@/lib/hero-photo';
 import { buildThemeCSS, customFontsHref, resolveTheme, googleFontsHref } from '@/lib/themes';
 import { buildTypographyCSS, resolveTypography } from '@/lib/typography';
 import DuotoneFilter from '@/components/DuotoneFilter';
@@ -52,6 +54,8 @@ export async function generateMetadata(): Promise<Metadata> {
   const ogImage = kv.og_image || '/og-happy-humans.jpg';
   const personName = kv.geo_person_name || DEFAULT_PERSON_NAME;
   const keywords = parseKeywords(kv.seo_keywords);
+  // Nom de la marque : Paramètres → Identité (site_name) ; « Happy Humans » n'est qu'un repli
+  const brandName = kv.site_name || 'Happy Humans';
   // Google Search Console : Monica colle la balise fournie par Google, on n'en garde que le jeton.
   const googleVerification = extractVerificationToken(kv.gsc_verification);
 
@@ -59,8 +63,9 @@ export async function generateMetadata(): Promise<Metadata> {
     ...baseMetadata,
     title: {
       default: seoTitle,
-      template: '%s | Happy Humans',
+      template: `%s | ${brandName}`,
     },
+    publisher: brandName,
     description: seoDescription,
     keywords,
     authors: [{ name: personName, url: SITE_URL }],
@@ -68,6 +73,7 @@ export async function generateMetadata(): Promise<Metadata> {
     ...(googleVerification ? { verification: { google: googleVerification } } : {}),
     openGraph: {
       ...baseMetadata.openGraph,
+      siteName: brandName,
       title: seoTitle,
       description: seoDescription,
       images: [
@@ -252,7 +258,7 @@ export default async function RootLayout({
   });
   const customFonts = customFontsHref([typo.settings.fontHeading, typo.settings.fontBody]);
   return (
-    <html lang="fr" data-theme={themeId} data-hero={kv.hero_style === 'dark' ? 'dark' : 'light'}>
+    <html lang="fr" data-theme={themeId} data-hero={kv.hero_style === 'dark' ? 'dark' : 'light'} style={{ '--hh-hero-veil': heroVeilValue(kv.hero_veil) } as React.CSSProperties} {...uiStyleAttributes(kv)}>
       <head>
         <style id="hh-theme-ssr" dangerouslySetInnerHTML={{ __html: buildThemeCSS(themeTokens) + '\n' + buildTypographyCSS(typo.settings) }} />
         <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%232d5f54'/%3E%3Cstop offset='100%25' stop-color='%233d7a72'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='22' cy='22' r='20' fill='url(%23g)'/%3E%3Cg stroke='white' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='11' y='13' width='22' height='20' rx='3'/%3E%3Cline x1='11' y1='19' x2='33' y2='19'/%3E%3Cline x1='16' y1='9' x2='16' y2='15'/%3E%3Cline x1='28' y1='9' x2='28' y2='15'/%3E%3Cpath d='M17 26L20 29L27 22' stroke-width='2'/%3E%3C/g%3E%3C/svg%3E" />

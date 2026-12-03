@@ -39,7 +39,7 @@ export default function DashboardPage() {
         <div className="max-w-4xl mx-auto">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between mb-12">
             <div>
-              <p className="text-xs tracking-[0.16em] uppercase text-[#8d5d2f] mb-2">{c.get('compte_badge')}</p>
+              <p className="text-xs tracking-[0.16em] uppercase text-[var(--hh-accent-dark)] mb-2">{c.get('compte_badge')}</p>
               <h1 className="text-3xl md:text-4xl font-serif text-stone-900">{c.dash_welcome}{user?.email ? `, ${user.email.split('@')[0]}` : ''}</h1>
               <p className="text-stone-600 mt-2">
                 {c.get('dash_subtitle', undefined, { multiline: true })}
@@ -80,8 +80,8 @@ export default function DashboardPage() {
               </div>
 
               <div className="bg-white rounded-2xl border border-stone-200 p-6">
-                <div className="w-10 h-10 rounded-full bg-[#8d5d2f]/10 flex items-center justify-center mb-4">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8d5d2f" strokeWidth="2">
+                <div className="w-10 h-10 rounded-full bg-[var(--hh-accent-dark)]/10 flex items-center justify-center mb-4">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--hh-accent-dark)" strokeWidth="2">
                     <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
                     <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
                   </svg>
@@ -92,7 +92,7 @@ export default function DashboardPage() {
                 </p>
                 <Link
                   href={safeHref(c.dash_relations_cta_href, '/relations')}
-                  className="inline-flex items-center text-sm font-medium text-[#8d5d2f] hover:underline"
+                  className="inline-flex items-center text-sm font-medium text-[var(--hh-accent-dark)] hover:underline"
                 >
                   {c.get('dash_relations_cta')}
                 </Link>

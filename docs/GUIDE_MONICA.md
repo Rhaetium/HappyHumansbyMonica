@@ -203,3 +203,15 @@ Les outils « ✨ Générer avec l'IA » ont besoin d'une clé. Plusieurs fourni
 - **Articles** : le gabarit « une question, un article » et sa liste de contrôle vous guident (réponse courte, trois intertitres, trois questions fréquentes).
 - **Visibilité** : Google (Search Console), assistants IA (Searchable) et mesure d'audience au même endroit.
 - **Connexions** : e-mails, Instagram, Unsplash : collez la clé, elle est stockée chiffrée.
+
+## Laisser Searchable (ou un assistant IA) proposer des textes SEO
+
+Admin → **Visibilité SEO & IA** → carte « Searchable & assistants IA ».
+1. **Connecter l’outil** : cliquez, puis copiez les deux lignes affichées (adresse + jeton) dans l’outil. Le jeton ne s’affiche qu’une fois.
+2. **Propositions à relire** : chaque texte proposé s’affiche avec l’ancien texte barré. Cliquez sur **Publier** ou **Rejeter** (ou « Tout publier »).
+
+L’outil ne peut qu’écrire des brouillons : rien n’est en ligne sans votre clic. « Couper la connexion » ferme l’accès à tout moment.
+
+## Changer le look directement sur le site
+
+✏️ **Éditer** → **Modifier le menu et le logo** → section **🎨 Apparence** : couleurs (principale, accent, sombre, fond, texte), forme des boutons, arrondi des cartes, ombres, espacement des sections, fond et halo des bandeaux, visibilité des photos. Le changement est visible tout de suite et enregistré. Les mêmes réglages sont dans Paramètres → Thème & Couleurs.

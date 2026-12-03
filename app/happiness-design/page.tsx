@@ -25,7 +25,9 @@ export default function HappinessDesignPage() {
       title: read(`outil_${n}_title`),
       desc: read(`outil_${n}_desc`),
       alt: read(`outil_${n}_alt`),
-      srcs: pack.slots.outils[i] || [],
+      // Image choisie dans le CMS, sinon illustration du pack actif (l'outil 7 en a deux : V1 et V2)
+      srcs: (pack.slots.outils[i] || []).map((packSrc, j) => (c[j === 0 ? `outil_${n}_image` : `outil_${n}_image_2`] as string) || packSrc),
+      keys: (pack.slots.outils[i] || []).map((_, j) => (j === 0 ? `outil_${n}_image` : `outil_${n}_image_2`)),
     }
   })
 
@@ -136,11 +138,11 @@ export default function HappinessDesignPage() {
             {outils.map((outil, i) => (
               <article key={i} className="overflow-hidden rounded-2xl bg-stone-950 text-white shadow-sm">
                 {outil.srcs.length === 1 ? (
-                  <img src={outil.srcs[0]} alt={outil.alt} loading="lazy" className="h-52 w-full object-cover" />
+                  <EditableImage page="happiness-design" fieldKey={outil.keys[0]} src={outil.srcs[0]} alt={outil.alt} loading="lazy" className="h-52 w-full object-cover" />
                 ) : (
                   <div className="grid grid-cols-2">
-                    {outil.srcs.map((src) => (
-                      <img key={src} src={src} alt={outil.alt} loading="lazy" className="h-52 w-full object-cover" />
+                    {outil.srcs.map((src, j) => (
+                      <EditableImage key={outil.keys[j]} page="happiness-design" fieldKey={outil.keys[j]} src={src} alt={outil.alt} loading="lazy" className="h-52 w-full object-cover" />
                     ))}
                   </div>
                 )}

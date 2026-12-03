@@ -22,7 +22,7 @@ export default function MentionsLegalesContent() {
               {c.t_mentions_legales}
             </h1>
             <div className="mx-auto mt-4 w-12 h-px" style={{ backgroundColor: 'var(--hh-accent)' }} />
-            <p className="mt-4 text-sm" style={{ color: '#4a6862' }}>{c.t_derniere_mise_a_jour}</p>
+            <p className="mt-4 text-sm" style={{ color: 'color-mix(in srgb, var(--hh-text) 72%, var(--hh-bg))' }}>{c.t_derniere_mise_a_jour}</p>
           </div>
 
           <div className="space-y-10 text-sm leading-relaxed" style={{ color: 'var(--hh-dark)' }}>
@@ -32,7 +32,7 @@ export default function MentionsLegalesContent() {
               <h2 className="text-lg font-semibold mb-3" style={{ color: 'var(--hh-primary)', fontFamily: 'Cormorant Garamond, serif', fontSize: '1.2rem' }}>
                 {c.t_identite_de_l_editeur}
               </h2>
-              <div className="space-y-1" style={{ color: '#3d3d3d' }}>
+              <div className="space-y-1" style={{ color: 'var(--hh-text)' }}>
                 <p><Rich text={c.t_nom_commercial_happy_humans} /></p>
                 <p><Rich text={c.t_responsable_monica_schneider} /></p>
                 <p><Rich text={c.t_activite_philo_coaching_executive} /></p>
@@ -54,7 +54,7 @@ export default function MentionsLegalesContent() {
               <h2 className="text-lg font-semibold mb-3" style={{ color: 'var(--hh-primary)', fontFamily: 'Cormorant Garamond, serif', fontSize: '1.2rem' }}>
                 {c.t_hebergeur}
               </h2>
-              <div className="space-y-1" style={{ color: '#3d3d3d' }}>
+              <div className="space-y-1" style={{ color: 'var(--hh-text)' }}>
                 <p><Rich text={c.t_societe_vercel_inc} /></p>
                 <p><Rich text={c.t_adresse_340_pine_street} /></p>
                 <p><strong>{c.t_site_2}</strong>{' '}
@@ -70,7 +70,7 @@ export default function MentionsLegalesContent() {
               <h2 className="text-lg font-semibold mb-3" style={{ color: 'var(--hh-primary)', fontFamily: 'Cormorant Garamond, serif', fontSize: '1.2rem' }}>
                 {c.t_base_de_donnees}
               </h2>
-              <div className="space-y-1" style={{ color: '#3d3d3d' }}>
+              <div className="space-y-1" style={{ color: 'var(--hh-text)' }}>
                 <p><Rich text={c.t_service_supabase_supabase_inc} /></p>
                 <p><strong>{c.t_site_3}</strong>{' '}
                   <a href={`https://${c.t_supabase_com}`} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--hh-primary)' }}>
@@ -85,10 +85,10 @@ export default function MentionsLegalesContent() {
               <h2 className="text-lg font-semibold mb-3" style={{ color: 'var(--hh-primary)', fontFamily: 'Cormorant Garamond, serif', fontSize: '1.2rem' }}>
                 {c.t_propriete_intellectuelle}
               </h2>
-              <p style={{ color: '#3d3d3d' }}>
+              <p style={{ color: 'var(--hh-text)' }}>
                 {c.t_l_ensemble_des_contenus}
               </p>
-              <p className="mt-2" style={{ color: '#3d3d3d' }}>
+              <p className="mt-2" style={{ color: 'var(--hh-text)' }}>
                 {c.t_credits_photo_happy_humans}
               </p>
             </section>
@@ -98,7 +98,7 @@ export default function MentionsLegalesContent() {
               <h2 className="text-lg font-semibold mb-3" style={{ color: 'var(--hh-primary)', fontFamily: 'Cormorant Garamond, serif', fontSize: '1.2rem' }}>
                 {c.t_limitation_de_responsabilite}
               </h2>
-              <p style={{ color: '#3d3d3d' }}>
+              <p style={{ color: 'var(--hh-text)' }}>
                 {c.t_happy_humans_s_efforce}
               </p>
             </section>
@@ -108,7 +108,7 @@ export default function MentionsLegalesContent() {
               <h2 className="text-lg font-semibold mb-3" style={{ color: 'var(--hh-primary)', fontFamily: 'Cormorant Garamond, serif', fontSize: '1.2rem' }}>
                 {c.t_contact}
               </h2>
-              <p style={{ color: '#3d3d3d' }}>
+              <p style={{ color: 'var(--hh-text)' }}>
                 {c.contact_intro}{' '}
                 <a href={`mailto:${c.t_happyhumans_coaching_gmail_com_2}`} style={{ color: 'var(--hh-primary)' }}>
                   {c.t_happyhumans_coaching_gmail_com_2}
@@ -118,7 +118,7 @@ export default function MentionsLegalesContent() {
 
             {/* Copyright */}
             <section className="pt-6 border-t" style={{ borderColor: 'var(--hh-accent-light)' }}>
-              <p className="text-xs" style={{ color: '#4a6862' }}>
+              <p className="text-xs" style={{ color: 'color-mix(in srgb, var(--hh-text) 72%, var(--hh-bg))' }}>
                 {c.t_2026_happy_humans_monica}
               </p>
             </section>
