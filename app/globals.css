@@ -176,7 +176,8 @@ html[data-hero="light"] .hh-hero .border-white,
 html[data-hero="light"] .hh-hero .border-stone-400,
 html[data-hero="light"] .hh-hero .border-stone-500 { border-color: #78716c; }
 html[data-hero="light"] .hh-hero a.border:hover { color: #1c1917; border-color: #1c1917; }
-/* Voile devant la photo : très léger, juste de quoi garder le texte lisible. */
+/* Voile devant la photo : un simple halo blanc derrière le texte (centre du bandeau) ;
+   les bords de la photo restent nets et colorés. */
 html[data-hero="light"] .hh-hero .hh-hero-veil {
-  background-image: linear-gradient(to bottom, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0.1) 50%, rgba(255, 255, 255, 0.45));
+  background-image: radial-gradient(ellipse 55% 60% at 50% 50%, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 100%);
 }

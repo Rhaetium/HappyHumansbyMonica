@@ -14,8 +14,8 @@ export const HERO_PHOTO_PAGES: { key: string; label: string }[] = [
   { key: 'blog', label: 'Blog' },
 ]
 
-export const HERO_OPACITY_OPTIONS = ['0.2', '0.35', '0.5', '0.65', '0.8']
-export const HERO_OPACITY_LABELS = ['Discrète (ancien réglage)', 'Légère', 'Marquée (recommandé)', 'Forte', 'Très forte (texte moins lisible)']
+export const HERO_OPACITY_OPTIONS = ['0.2', '0.35', '0.5', '0.65', '0.8', '1']
+export const HERO_OPACITY_LABELS = ['Discrète (ancien réglage)', 'Légère', 'Marquée (recommandé)', 'Forte', 'Très forte (texte moins lisible)', 'Pleine (photo sans transparence)']
 export const HERO_BLUR_OPTIONS = ['0', '2', '4', '8']
 export const HERO_BLUR_LABELS = ['Nette', 'Très léger flou', 'Léger flou', 'Flou marqué']
 export const HERO_POSITION_OPTIONS = ['center', 'top', 'bottom']
