@@ -20,3 +20,12 @@ describe('propositions à relire', () => {
     expect(buildReviewItems(config, [], [{ page: 'draft:inconnue', block_key: 'a', value: 'x' }], defaults)).toEqual([])
   })
 })
+
+import { buildSettingReviewItems } from '@/lib/agent-review'
+describe('réglages à relire', () => {
+  const defs = [{ key: 'theme_accent', label: 'Couleur accent', group_name: 'theme' }, { key: 'ui_button', label: 'Forme des boutons', group_name: 'theme' }]
+  it('liste les réglages en attente qui diffèrent de la valeur actuelle', () => {
+    const items = buildSettingReviewItems(defs, { theme_accent: '#c9a96e', pending_theme_accent: '#ff0000', ui_button: 'pill', pending_ui_button: 'pill' }, 'pending_')
+    expect(items).toEqual([{ kind: 'setting', page: 'theme_accent', pageLabel: 'Look du site', key: 'theme_accent', label: 'Couleur accent', current: '#c9a96e', proposed: '#ff0000' }])
+  })
+})

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { handleMcp, type JsonRpcRequest } from '@/lib/agent-mcp'
+import { listAgentSettings, writeAgentSettings } from '@/lib/agent-settings-service'
 import { listAgentPages, writeAgentDraft } from '@/lib/agent-service'
 import { agentDb, requireAgentAuth } from '@/lib/agent-auth'
 
@@ -24,6 +25,14 @@ export async function POST(req: NextRequest) {
     },
     updateDraft: async args => {
       const r = await writeAgentDraft(db, args)
+      return r.ok ? { ok: true, text: JSON.stringify(r.value) } : { ok: false, text: [r.error, ...(r.details ?? [])].join(' — ') }
+    },
+    listSettings: async () => {
+      const r = await listAgentSettings(db)
+      return r.ok ? { ok: true, text: JSON.stringify(r.value) } : { ok: false, text: r.error }
+    },
+    updateSettings: async args => {
+      const r = await writeAgentSettings(db, args)
       return r.ok ? { ok: true, text: JSON.stringify(r.value) } : { ok: false, text: [r.error, ...(r.details ?? [])].join(' — ') }
     },
   })

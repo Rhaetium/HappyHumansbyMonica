@@ -6,6 +6,8 @@ import { PAGES_CONFIG } from '@/components/cms/admin/config'
 const handlers = () => ({
   listPages: vi.fn(async () => ({ ok: true, text: '{"pages":[]}' })),
   updateDraft: vi.fn(async () => ({ ok: false, text: 'Demande refusée — Champ inconnu' })),
+  listSettings: vi.fn(async () => ({ ok: true, text: '{}' })),
+  updateSettings: vi.fn(async () => ({ ok: true, text: '{}' })),
 })
 
 describe('serveur MCP', () => {

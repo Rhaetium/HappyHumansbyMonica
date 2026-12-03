@@ -71,7 +71,7 @@ describe('effet duotone vert/or', () => {
 
   it('le filtre est présent dans toutes les pages (layout) et désactivable par un réglage du CMS', () => {
     expect(read('app/layout.tsx')).toContain('<DuotoneFilter />')
-    expect(read('app/api/cms/settings/route.ts')).toContain("key: 'photo_duotone'")
+    expect(read('lib/settings-catalog.ts')).toContain("key: 'photo_duotone'")
     expect(read('app/api/cms/public-settings/route.ts')).toContain("'photo_duotone'")
     expect(read('components/EditableImage.tsx')).toContain("photo_duotone !== 'false'")
   })

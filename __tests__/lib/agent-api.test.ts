@@ -72,3 +72,35 @@ describe('validateAgentWrite', () => {
     expect(r.ok && r.values.seo_title).toBe('abc')
   })
 })
+
+import { agentSettingDefs, validateAgentSettings, type AgentSettingDef } from '@/lib/agent-api'
+describe('réglages proposés par un agent', () => {
+  const catalog: AgentSettingDef[] = [
+    { key: 'theme_accent', label: 'Accent', group_name: 'theme', type: 'text', value: '' },
+    { key: 'theme_preset', label: 'Thème', group_name: 'theme', type: 'text', value: 'forest' },
+    { key: 'ui_button', label: 'Boutons', group_name: 'theme', type: 'select', value: 'pill', options: ['pill', 'square'] },
+    { key: 'logo_url', label: 'Logo', group_name: 'branding', type: 'image', value: '' },
+    { key: 'page_home_indexable', label: 'Accueil indexé', group_name: 'visibility', type: 'text', value: 'true' },
+    { key: 'admin_email', label: 'E-mail admin', group_name: 'emails', type: 'text', value: '' },
+    { key: 'secret_x', label: 'Secret', group_name: 'theme', type: 'text', value: '' },
+  ]
+  it('exclut les groupes sensibles et les secrets', () => {
+    expect(agentSettingDefs(catalog).map(d => d.key)).not.toContain('admin_email')
+    expect(agentSettingDefs(catalog).map(d => d.key)).not.toContain('secret_x')
+  })
+  it('accepte des valeurs valables', () => {
+    const r = validateAgentSettings(catalog, { settings: { theme_accent: '#C9A96E', ui_button: 'square', logo_url: '/logo.png', page_home_indexable: 'false', theme_preset: 'forest' } }, ['forest'])
+    expect(r.ok).toBe(true)
+  })
+  it('refuse les couleurs piégées, les choix hors liste, les images dangereuses, les réglages sensibles', () => {
+    for (const settings of [
+      { theme_accent: 'red; } body { display:none' },
+      { theme_accent: 'url(http://x)' },
+      { ui_button: 'round' },
+      { logo_url: 'javascript:alert(1)' },
+      { admin_email: 'pirate@x.fr' },
+      { secret_x: 'a' },
+      { theme_preset: 'inconnu' },
+    ]) expect(validateAgentSettings(catalog, { settings }, ['forest']).ok, JSON.stringify(settings)).toBe(false)
+  })
+})

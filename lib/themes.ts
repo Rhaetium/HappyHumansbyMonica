@@ -218,6 +218,8 @@ export type ThemeOverrides = {
   fontHeading?: string; fontBody?: string;
 };
 
+const SAFE_COLOR = /^(#[0-9a-f]{3,8}|(rgb|hsl)a?\([0-9a-z .,%/-]{3,50}\))$/i;
+
 /** Preset + surcharges manuelles (clés cms_settings_kv theme_*). */
 export function resolveTheme(
   preset: string | undefined,
@@ -225,7 +227,10 @@ export function resolveTheme(
 ): { id: string; tokens: ThemeTokens } {
   const id = (preset && THEMES[preset]) ? preset : DEFAULT_PRESET;
   const base = THEMES[id];
-  const clean = (v: string | undefined) => (v && v.trim() ? v.trim() : undefined);
+  const clean = (v: string | undefined) => {
+    const t = v?.trim();
+    return t && SAFE_COLOR.test(t) ? t : undefined; // une valeur qui n'est pas une couleur est ignorée (le CSS est injecté tel quel)
+  };
   const pick = (v: string | undefined, fallback: string) => clean(v) ?? fallback;
   return {
     id,

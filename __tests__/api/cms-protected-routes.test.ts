@@ -73,6 +73,7 @@ const PUBLIC_ROUTES: Record<string, string> = {
   '/api/cms-html': 'page HTML statique d’information',
   '/api/agent/pages': 'API agent : protégée par un jeton Bearer (requireAgentAuth), lecture seule des champs de texte modifiables',
   '/api/agent/content': 'API agent : protégée par un jeton Bearer (requireAgentAuth) ; écrit uniquement dans le brouillon',
+  '/api/agent/settings': 'API agent : protégée par un jeton Bearer (requireAgentAuth) ; propositions de réglages mises en attente, jamais appliquées directement',
   '/api/agent/mcp': 'serveur MCP de l’API agent : protégé par un jeton Bearer (requireAgentAuth) ; brouillon uniquement',
   '/api/agent/openapi': 'description publique de l’API agent (aucune donnée du site, aucun secret)',
   '/api/questionnaires/[slug]': 'lecture publique d’un questionnaire actif (QR code) ; aucune réponse exposée',

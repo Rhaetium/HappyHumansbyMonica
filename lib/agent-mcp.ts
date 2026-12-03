@@ -19,6 +19,19 @@ export const MCP_TOOLS = [
       },
     },
   },
+  {
+    name: 'list_settings',
+    description: 'Liste les réglages modifiables du site (couleurs et thème, logos, forme des boutons, bandeaux, visibilité des pages et indexation, SEO, GEO) avec la valeur actuelle (current), le défaut (default) et une proposition en attente (pending).',
+    inputSchema: { type: 'object', properties: {} },
+  },
+  {
+    name: 'update_settings',
+    description: 'Propose des réglages (look, logos, visibilité, SEO…). Mis EN ATTENTE : rien ne change sur le site tant que Monica n\u2019a pas cliqué sur « Publier » dans l\u2019admin. Couleurs en #hex, images en https:// ou chemin du site.',
+    inputSchema: {
+      type: 'object', required: ['settings'],
+      properties: { settings: { type: 'object', additionalProperties: { type: 'string' }, description: 'Clé du réglage → valeur, ex. { "theme_accent": "#c9a96e", "ui_button": "rounded" }' } },
+    },
+  },
 ] as const
 
 export type JsonRpcRequest = { jsonrpc?: string; id?: string | number | null; method?: string; params?: Record<string, unknown> }
@@ -27,6 +40,8 @@ export type McpOutcome = { status: number; body?: unknown }
 type Handlers = {
   listPages: (page?: string) => Promise<{ ok: boolean; text: string }>
   updateDraft: (args: unknown) => Promise<{ ok: boolean; text: string }>
+  listSettings: () => Promise<{ ok: boolean; text: string }>
+  updateSettings: (args: unknown) => Promise<{ ok: boolean; text: string }>
 }
 
 export async function handleMcp(msg: JsonRpcRequest, h: Handlers): Promise<McpOutcome> {
@@ -58,6 +73,10 @@ export async function handleMcp(msg: JsonRpcRequest, h: Handlers): Promise<McpOu
       }
       if (name === 'update_draft') {
         const r = await h.updateDraft(args)
+        return reply({ content: [{ type: 'text', text: r.text }], isError: !r.ok })
+      }
+      if (name === 'list_settings' || name === 'update_settings') {
+        const r = name === 'list_settings' ? await h.listSettings() : await h.updateSettings(args)
         return reply({ content: [{ type: 'text', text: r.text }], isError: !r.ok })
       }
       return fail(-32602, 'Outil inconnu')

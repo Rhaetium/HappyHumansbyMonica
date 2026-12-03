@@ -65,11 +65,18 @@ export default function AgentApiPanel() {
   }
   const decide = async (list: ReviewItem[], action: 'publish' | 'discard') => {
     setBusy(action); setMsg('')
+    const texts = list.filter(i => i.kind !== 'setting')
+    const settings = list.filter(i => i.kind === 'setting')
     const byPage = new Map<string, string[]>()
-    list.forEach(i => byPage.set(i.page, [...(byPage.get(i.page) ?? []), i.key]))
+    texts.forEach(i => byPage.set(i.page, [...(byPage.get(i.page) ?? []), i.key]))
+    const fail = () => { setBusy(''); setMsg(action === 'publish' ? 'Publication impossible, réessayez.' : 'Rejet impossible, réessayez.') }
     for (const [page, keys] of byPage) {
       const res = await fetch('/api/cms/publish', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ page, action, keys }) }).catch(() => null)
-      if (!res?.ok) { setBusy(''); setMsg(action === 'publish' ? 'Publication impossible, réessayez.' : 'Rejet impossible, réessayez.'); return }
+      if (!res?.ok) return fail()
+    }
+    if (settings.length) {
+      const res = await fetch('/api/cms/agent-settings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action, keys: settings.map(i => i.key) }) }).catch(() => null)
+      if (!res?.ok) return fail()
     }
     setBusy(''); void load()
   }
