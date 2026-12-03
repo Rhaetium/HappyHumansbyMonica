@@ -216,7 +216,7 @@ export default function RelationsPage() {
       </section>
     ),
     test: (
-      <section className="bg-stone-900 px-6 py-16 md:py-24 md:px-10">
+      <section className="bg-[color:var(--hh-dark)] px-6 py-16 md:py-24 md:px-10">
         <div className="mx-auto max-w-3xl">
           <div className="mb-10 text-center">
             <p className="mb-3 text-xs font-bold uppercase tracking-[0.25em] text-amber-400">
@@ -505,7 +505,7 @@ export default function RelationsPage() {
       </main>
 
       {/* ══ FOOTER MINIMAL ════════════════════════════════════════════════ */}
-      <footer className="border-t border-stone-800 bg-stone-900 px-6 py-8 md:px-10">
+      <footer className="border-t border-[color:var(--hh-primary)] bg-[color:var(--hh-dark)] px-6 py-8 md:px-10">
         <div className="mx-auto max-w-5xl flex flex-col items-center justify-between gap-4 text-xs text-stone-400 md:flex-row">
           <Link href="/" aria-label={c.footer_site_name} className="flex items-center gap-2 hover:opacity-80 transition">
             <SiteLogo url={footerLogo.url} size={footerLogo.size} shape={footerLogo.shape} alt="" />
