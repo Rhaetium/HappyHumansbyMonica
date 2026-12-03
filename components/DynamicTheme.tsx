@@ -1,6 +1,7 @@
 'use client';
 import { useEffect } from 'react';
 import { createClient } from '@supabase/supabase-js';
+import { UI_STYLE_SETTINGS, uiStyleValue } from '@/lib/ui-style';
 import { heroVeilValue } from '@/lib/hero-photo';
 import { THEMES, buildThemeCSS, resolveTheme } from '@/lib/themes';
 import { TYPO_SETTING_KEYS, buildTypographyCSS, resolveTypography } from '@/lib/typography';
@@ -18,7 +19,7 @@ export default function DynamicTheme() {
     createClient(url, key)
       .from('cms_settings_kv')
       .select('key, value')
-      .in('key', ['theme_preset', 'theme_primary', 'theme_dark', 'theme_light', 'theme_accent', 'theme_bg', 'theme_bg_card', 'theme_text', 'hero_style', 'hero_veil', ...TYPO_SETTING_KEYS, 'favicon_url'])
+      .in('key', ['theme_preset', 'theme_primary', 'theme_dark', 'theme_light', 'theme_accent', 'theme_bg', 'theme_bg_card', 'theme_text', 'hero_style', 'hero_veil', ...UI_STYLE_SETTINGS.map(u => u.key), ...TYPO_SETTING_KEYS, 'favicon_url'])
       .then(({ data }) => {
         if (!data) return;
 
@@ -49,6 +50,7 @@ export default function DynamicTheme() {
         document.documentElement.setAttribute('data-theme', id);
         document.documentElement.setAttribute('data-hero', settings.hero_style === 'dark' ? 'dark' : 'light');
         document.documentElement.setAttribute('data-hero-veil', heroVeilValue(settings.hero_veil));
+        UI_STYLE_SETTINGS.forEach(u => document.documentElement.setAttribute(u.attr, uiStyleValue(u, settings[u.key])));
 
         let styleEl = document.getElementById('hh-dynamic-theme') as HTMLStyleElement | null;
         if (!styleEl) {

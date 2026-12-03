@@ -5,6 +5,7 @@ import { DEFAULT_CONTACT_EMAIL } from '@/lib/site-contact'
 import { CALENDLY_BASE_DEFAULT, CALENDLY_EVENT_PLACEHOLDER } from '@/lib/calendly-config';
 import { EMAIL_SUBJECT_DEFAULTS, EMAIL_SUBJECT_SETTING } from '@/lib/email-subjects';
 import { DEFAULT_LANGUAGES, DEFAULT_PERSON_JOB_TITLE, DEFAULT_PERSON_NAME, DEFAULT_SEO_KEYWORDS } from '@/lib/site-seo';
+import { UI_STYLE_SETTINGS } from '@/lib/ui-style';
 import { HERO_BLUR_LABELS, HERO_BLUR_OPTIONS, HERO_OPACITY_LABELS, HERO_OPACITY_OPTIONS, HERO_PHOTO_PAGES, HERO_POSITION_LABELS, HERO_POSITION_OPTIONS, HERO_VEIL_LABELS, HERO_VEIL_OPTIONS, heroOpacityKey } from '@/lib/hero-photo';
 import { SITE_URL } from '@/lib/site-url';
 
@@ -45,6 +46,7 @@ const DEFAULT_SETTINGS = [
   { key: 'theme_heading_weight', label: 'Graisse des titres',     group_name: 'theme',    type: 'text',     value: '' },
   { key: 'theme_caps',       label: 'Étiquettes en capitales',    group_name: 'theme',    type: 'text',     value: '' },
   { key: 'illustration_pack', label: "Pack d'illustrations",   group_name: 'theme',    type: 'text',     value: 'cactus-nuit' },
+  ...UI_STYLE_SETTINGS.map(u => ({ key: u.key, label: u.label, group_name: 'theme', type: 'select', value: u.value, options: u.options, optionLabels: u.optionLabels })),
   { key: 'photo_duotone',    label: 'Effet duotone sur les photos', group_name: 'theme',  type: 'select',   value: 'true', options: ['true', 'false'], optionLabels: ['Oui — photos teintées vert et or (charte)', 'Non — photos en couleurs naturelles'] },
   ...PHOTO_HERO_SETTINGS,
   // Branding

@@ -22,6 +22,7 @@ import {
 import { extractVerificationToken } from '@/lib/search-console';
 import { SITE_URL } from '@/lib/site-url';
 import { resolveFromEnvironment } from '@/lib/analytics-ids';
+import { uiStyleAttributes } from '@/lib/ui-style';
 import { heroVeilValue } from '@/lib/hero-photo';
 import { buildThemeCSS, customFontsHref, resolveTheme, googleFontsHref } from '@/lib/themes';
 import { buildTypographyCSS, resolveTypography } from '@/lib/typography';
@@ -253,7 +254,7 @@ export default async function RootLayout({
   });
   const customFonts = customFontsHref([typo.settings.fontHeading, typo.settings.fontBody]);
   return (
-    <html lang="fr" data-theme={themeId} data-hero={kv.hero_style === 'dark' ? 'dark' : 'light'} data-hero-veil={heroVeilValue(kv.hero_veil)}>
+    <html lang="fr" data-theme={themeId} data-hero={kv.hero_style === 'dark' ? 'dark' : 'light'} data-hero-veil={heroVeilValue(kv.hero_veil)} {...uiStyleAttributes(kv)}>
       <head>
         <style id="hh-theme-ssr" dangerouslySetInnerHTML={{ __html: buildThemeCSS(themeTokens) + '\n' + buildTypographyCSS(typo.settings) }} />
         <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%232d5f54'/%3E%3Cstop offset='100%25' stop-color='%233d7a72'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='22' cy='22' r='20' fill='url(%23g)'/%3E%3Cg stroke='white' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='11' y='13' width='22' height='20' rx='3'/%3E%3Cline x1='11' y1='19' x2='33' y2='19'/%3E%3Cline x1='16' y1='9' x2='16' y2='15'/%3E%3Cline x1='28' y1='9' x2='28' y2='15'/%3E%3Cpath d='M17 26L20 29L27 22' stroke-width='2'/%3E%3C/g%3E%3C/svg%3E" />
