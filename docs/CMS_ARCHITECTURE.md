@@ -307,4 +307,7 @@ Permet à un outil externe de **proposer** des textes sans mot de passe CMS. Cod
 - `GET /api/agent/pages[?page=…]` : champs modifiables et valeurs (en ligne / brouillon).
 - `PUT /api/agent/content` `{ page, fields: { clé: valeur } }` : écrit **uniquement dans le brouillon** (`draft:<page>`). Rien n'est publié sans « Publier » dans l'admin : la règle « ne pas contourner les brouillons » s'applique aussi aux agents.
 - Champs permis : texte, zone de texte, image (https ou chemin du site), choix. Pas de HTML libre, sections, listes, réglages ni secrets. Un nouveau champ de PAGES_CONFIG est donc automatiquement accessible à l'agent.
+- `GET /api/agent/pages` renvoie aussi `default` (texte du site tant que rien n'est enregistré ; `lib/cms-defaults/by-page.ts`). Texte affiché = `published`, sinon `default`.
+- `POST /api/agent/mcp` : même chose en serveur MCP (outils `list_pages`, `update_draft`) pour Searchable ou un assistant compatible MCP ; mêmes règles (jeton, brouillon uniquement).
+- Limites (au mieux, par instance Vercel, voir `lib/rate-limit.ts`) : 5 jetons faux en 15 min par adresse → 429 ; 120 appels par minute et par adresse.
 - `GET /api/agent/openapi` : description publique à donner à l'outil.

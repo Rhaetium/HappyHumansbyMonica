@@ -1,8 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { PAGES_CONFIG } from '@/components/cms/admin/config'
-import { validateAgentWrite } from '@/lib/agent-api'
+import { writeAgentDraft } from '@/lib/agent-service'
 import { agentDb, requireAgentAuth } from '@/lib/agent-auth'
-import { draftPage } from '@/lib/cms-drafts'
 
 export const dynamic = 'force-dynamic'
 
@@ -22,14 +20,8 @@ export async function PUT(req: NextRequest) {
   let body: unknown
   try { body = JSON.parse(raw) } catch { return NextResponse.json({ error: 'JSON invalide' }, { status: 400 }) }
 
-  const check = validateAgentWrite(PAGES_CONFIG as never, body)
-  if (!check.ok) return NextResponse.json({ error: 'Demande refusée', details: check.errors }, { status: 400 })
-
-  const rows = Object.entries(check.values).map(([block_key, value]) => ({ page: draftPage(check.page), block_key, value }))
-  const { error } = await db.from('site_content').upsert(rows, { onConflict: 'page,block_key' })
-  if (error) return NextResponse.json({ error: 'Écriture impossible' }, { status: 500 })
-  return NextResponse.json({
-    success: true, draft: true, page: check.page, saved: rows.length,
-    next: 'Brouillon enregistré. Rien n’est en ligne tant que Monica n’a pas cliqué sur « Publier » dans l’admin.',
-  })
+  const r = await writeAgentDraft(db, body)
+  return r.ok
+    ? NextResponse.json({ success: true, draft: true, ...r.value })
+    : NextResponse.json({ error: r.error, ...(r.details ? { details: r.details } : {}) }, { status: r.status })
 }
