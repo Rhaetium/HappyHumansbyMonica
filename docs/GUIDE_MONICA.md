@@ -203,3 +203,8 @@ Les outils « ✨ Générer avec l'IA » ont besoin d'une clé. Plusieurs fourni
 - **Articles** : le gabarit « une question, un article » et sa liste de contrôle vous guident (réponse courte, trois intertitres, trois questions fréquentes).
 - **Visibilité** : Google (Search Console), assistants IA (Searchable) et mesure d'audience au même endroit.
 - **Connexions** : e-mails, Instagram, Unsplash : collez la clé, elle est stockée chiffrée.
+
+## Laisser Searchable (ou un assistant IA) proposer des textes SEO
+
+Admin → **Connexions** → carte « API pour agents » → **Créer un jeton**. Copiez-le tout de suite (il ne s'affiche qu'une fois) et donnez-le à l'outil avec l'adresse `/api/agent/openapi` de votre site.
+L'outil ne peut qu'**écrire des brouillons** : vous relisez dans Pages, puis vous cliquez sur « Publier ». Pour couper l'accès à tout moment : « Révoquer ».

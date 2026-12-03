@@ -71,6 +71,9 @@ const PUBLIC_ROUTES: Record<string, string> = {
   '/api/keep-alive': 'cron Vercel qui garde la base active',
   '/api/cron/articles-programmes': 'cron Vercel : prévient IndexNow des articles programmés passés en ligne (données publiques ; CRON_SECRET exigé s’il existe)',
   '/api/cms-html': 'page HTML statique d’information',
+  '/api/agent/pages': 'API agent : protégée par un jeton Bearer (requireAgentAuth), lecture seule des champs de texte modifiables',
+  '/api/agent/content': 'API agent : protégée par un jeton Bearer (requireAgentAuth) ; écrit uniquement dans le brouillon',
+  '/api/agent/openapi': 'description publique de l’API agent (aucune donnée du site, aucun secret)',
   '/api/questionnaires/[slug]': 'lecture publique d’un questionnaire actif (QR code) ; aucune réponse exposée',
   '/api/questionnaires/[slug]/submit': 'envoi public des réponses d’un questionnaire actif ; tout est revalidé côté serveur',
 }

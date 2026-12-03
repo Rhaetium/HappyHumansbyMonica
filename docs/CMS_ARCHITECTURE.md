@@ -298,3 +298,13 @@ Fournisseurs : `lib/ai-providers.ts` (catalogue, validation). Choix du fournisse
 - **Priorité** : une variable Vercel l'emporte sur la valeur de l'admin. `AI_PROVIDER` (Vercel) ou le réglage « fournisseur préféré » désigne le fournisseur à utiliser en priorité ; s'il n'est pas configuré, on retombe sur l'ordre par défaut (Claude, Cloudflare, Groq, Gemini).
 - **Ajouter un fournisseur** : une entrée dans `PROVIDERS` (`lib/ai-providers.ts`), son test de disponibilité et son appel dans `lib/ai-text.ts`, puis un test. L'onglet admin se construit tout seul depuis le catalogue.
 
+
+## API pour agents (Searchable, assistants IA) — SEO / GEO
+
+Permet à un outil externe de **proposer** des textes sans mot de passe CMS. Code : `lib/agent-api.ts` (logique pure, testée), `lib/agent-auth.ts`, `app/api/agent/*`, jeton géré par `app/api/cms/agent-token`, carte « API pour agents » dans l'onglet Connexions.
+
+- **Jeton** : `hhag_…` aléatoire, créé dans l'admin, affiché une seule fois. Seule son empreinte SHA-256 est stockée (chiffrée, clé `secret_agent_token_hash`). Le révoquer ferme l'API.
+- `GET /api/agent/pages[?page=…]` : champs modifiables et valeurs (en ligne / brouillon).
+- `PUT /api/agent/content` `{ page, fields: { clé: valeur } }` : écrit **uniquement dans le brouillon** (`draft:<page>`). Rien n'est publié sans « Publier » dans l'admin : la règle « ne pas contourner les brouillons » s'applique aussi aux agents.
+- Champs permis : texte, zone de texte, image (https ou chemin du site), choix. Pas de HTML libre, sections, listes, réglages ni secrets. Un nouveau champ de PAGES_CONFIG est donc automatiquement accessible à l'agent.
+- `GET /api/agent/openapi` : description publique à donner à l'outil.
