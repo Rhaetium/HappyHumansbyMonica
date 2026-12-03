@@ -153,3 +153,30 @@ h1, h2, h3, h4, h5, h6 {
 .hh-crumb + main {
   padding-top: 0;
 }
+
+/* Bandeaux de page : blancs par défaut, sombres si Paramètres → Thème & Couleurs → « Fond des bandeaux »
+   vaut « Sombre » (attribut data-hero posé sur <html> par app/layout.tsx).
+   Les pages gardent leurs classes sombres ; ces règles ne servent qu'en mode blanc. */
+html[data-hero="light"] .hh-hero {
+  background-color: #fff;
+  color: #1c1917;
+}
+html[data-hero="light"] .hh-hero .text-white:not([class*="bg-"]),
+html[data-hero="light"] .hh-hero .text-white\/75,
+html[data-hero="light"] .hh-hero .text-white\/65 { color: #1c1917; }
+html[data-hero="light"] .hh-hero .text-gray-300,
+html[data-hero="light"] .hh-hero .text-stone-200,
+html[data-hero="light"] .hh-hero .text-stone-300,
+html[data-hero="light"] .hh-hero .text-stone-400 { color: #44403c; }
+html[data-hero="light"] .hh-hero .text-amber-300,
+html[data-hero="light"] .hh-hero .text-amber-400 { color: #92400e; }
+html[data-hero="light"] .hh-hero .border-white\/30,
+html[data-hero="light"] .hh-hero .border-white\/40,
+html[data-hero="light"] .hh-hero .border-white,
+html[data-hero="light"] .hh-hero .border-stone-400,
+html[data-hero="light"] .hh-hero .border-stone-500 { border-color: #78716c; }
+html[data-hero="light"] .hh-hero a.border:hover { color: #1c1917; border-color: #1c1917; }
+/* Voile devant la photo : très léger, juste de quoi garder le texte lisible. */
+html[data-hero="light"] .hh-hero .hh-hero-veil {
+  background-image: linear-gradient(to bottom, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0.1) 50%, rgba(255, 255, 255, 0.45));
+}

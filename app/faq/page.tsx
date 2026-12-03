@@ -23,13 +23,13 @@ export default function FaqPage() {
       <Header />
       <main className="pt-[72px]">
         {/* Hero */}
-        <section className="relative overflow-hidden bg-stone-900 px-6 py-24 md:py-32 md:px-10 text-center">
+        <section className="hh-hero relative overflow-hidden bg-stone-900 px-6 py-24 md:py-32 md:px-10 text-center">
           <EditableImage page="faq" fieldKey="hero_image" variant="cover" duotone
             src={c.hero_image}
             alt={c.t_espace_calme_pour_reflechir}
             className="absolute inset-0 h-full w-full object-cover opacity-20"
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-stone-900/60 via-stone-900/40 to-stone-900/70" />
+          <div className="hh-hero-veil absolute inset-0 bg-gradient-to-b from-stone-900/60 via-stone-900/40 to-stone-900/70" />
           <div className="relative mx-auto max-w-3xl">
             <p className="mb-4 text-xs font-bold uppercase tracking-[0.25em] text-amber-400">{c.t_faq}</p>
             <h1 className="text-4xl font-serif font-light text-white md:text-6xl leading-tight">{c.get('page_title')}</h1>
