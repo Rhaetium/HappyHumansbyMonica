@@ -3,7 +3,7 @@ import { UI_STYLE_SETTINGS, uiStyleAttributes, uiStyleValue } from '@/lib/ui-sty
 
 describe('ui-style', () => {
   it('valeurs par défaut quand rien n\'est enregistré', () => {
-    expect(uiStyleAttributes({})).toEqual({ 'data-ui-button': 'pill', 'data-ui-card': 'large', 'data-ui-shadow': 'soft' })
+    expect(uiStyleAttributes({})).toEqual({ 'data-ui-button': 'pill', 'data-ui-card': 'large', 'data-ui-shadow': 'soft', 'data-ui-density': 'normal' })
   })
   it('accepte une valeur valable, refuse le reste', () => {
     expect(uiStyleAttributes({ ui_button: 'square', ui_card: 'nimporte' })['data-ui-button']).toBe('square')

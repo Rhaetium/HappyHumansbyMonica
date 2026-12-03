@@ -113,7 +113,7 @@ export const THEMES: Record<string, ThemeTokens> = {
     label: 'Forêt',
     primary: '#2d5f54', dark: '#1e3a34', light: '#4a9e8a',
     accent: '#c9a96e', accentLight: '#e8d5a3',
-    bg: '#f5f0e8', bgCard: '#faf9f7', text: '#1a1a1a',
+    bg: '#f5f0e8', bgCard: '#ffffff', text: '#1a1a1a',
     font: "'Cormorant Garamond', 'Playfair Display', serif",
     fontHeading: "'Cormorant Garamond', 'Playfair Display', serif",
     fontBody: "'Inter', system-ui, sans-serif",
@@ -220,6 +220,49 @@ export type ThemeOverrides = {
 
 const SAFE_COLOR = /^(#[0-9a-f]{3,8}|(rgb|hsl)a?\([0-9a-z .,%/-]{3,50}\))$/i;
 
+// ── Palettes dérivées du thème ─────────────────────────────────────────────────────────────
+// Les classes Tailwind `amber-*` (sur-titres, étiquettes) et `stone-*` (gris des textes et des fonds) lisent des variables
+// « r g b » calculées ici à partir de la couleur accent et de la couleur du texte : changer ces couleurs dans le CMS
+// change donc toutes les nuances. Les triplets (et non des hexadécimaux) permettent aussi les transparences (bg-stone-900/60).
+type Rgb = [number, number, number];
+
+export function hexToRgb(hex: string): Rgb | null {
+  const m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(hex.trim());
+  if (!m) return null;
+  const h = m[1].length === 3 ? m[1].split('').map(c => c + c).join('') : m[1];
+  const n = parseInt(h, 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+
+/** Mélange `pct` % de `color` avec `base` (0-100). */
+export function mixRgb(color: Rgb, base: Rgb, pct: number): Rgb {
+  const k = pct / 100;
+  return color.map((c, i) => Math.round(c * k + base[i] * (1 - k))) as Rgb;
+}
+
+const WHITE: Rgb = [255, 255, 255];
+const BLACK: Rgb = [0, 0, 0];
+/** Part de la couleur du texte dans chaque gris (stone-50 = presque blanc … stone-950 = couleur du texte). */
+export const STONE_SHADES: Record<number, number> = { 50: 3, 100: 6, 200: 13, 300: 24, 400: 45, 500: 60, 600: 72, 700: 83, 800: 91, 900: 96, 950: 100 };
+/** Nuances de l'accent : % d'accent mélangé au blanc (50-200) ou part d'accent mélangée au noir (500-950). */
+export const AMBER_LIGHT: Record<number, number> = { 50: 8, 100: 16, 200: 32 };
+export const AMBER_DARK: Record<number, number> = { 500: 88, 600: 74, 700: 62, 800: 52, 900: 40, 950: 24 };
+
+export function buildPaletteVars(t: Pick<ThemeTokens, 'accent' | 'accentLight' | 'text'>, fallback: Pick<ThemeTokens, 'accent' | 'accentLight' | 'text'>): string {
+  const rgb = (v: string, f: string): Rgb => hexToRgb(v) ?? hexToRgb(f) ?? [0, 0, 0];
+  const accent = rgb(t.accent, fallback.accent);
+  const accentLight = rgb(t.accentLight, fallback.accentLight);
+  const text = rgb(t.text, fallback.text);
+  const out: string[] = [];
+  const put = (name: string, c: Rgb) => out.push(`  --hh-${name}: ${c.join(' ')};`);
+  for (const [n, p] of Object.entries(STONE_SHADES)) put(`stone-${n}`, mixRgb(text, WHITE, p));
+  for (const [n, p] of Object.entries(AMBER_LIGHT)) put(`amber-${n}`, mixRgb(accent, WHITE, p));
+  put('amber-300', accentLight);
+  put('amber-400', accent);
+  for (const [n, p] of Object.entries(AMBER_DARK)) put(`amber-${n}`, mixRgb(accent, BLACK, p));
+  return out.join('\n');
+}
+
 /** Preset + surcharges manuelles (clés cms_settings_kv theme_*). */
 export function resolveTheme(
   preset: string | undefined,
@@ -262,6 +305,7 @@ export function buildThemeCSS(t: ThemeTokens): string {
   --hh-accent: ${t.accent};
   --hh-accent-light: ${t.accentLight};
   --hh-accent-dark: color-mix(in srgb, ${t.accent} 52%, black);
+${buildPaletteVars(t, THEMES[DEFAULT_PRESET])}
   --hh-bg: ${t.bg};
   --hh-bg-card: ${t.bgCard};
   --hh-text: ${t.text};
@@ -269,6 +313,9 @@ export function buildThemeCSS(t: ThemeTokens): string {
 }
 body { background-color: ${t.bg} !important; color: ${t.text} !important; font-family: ${t.fontBody} !important; }
 h1, h2, h3, h4, h5, h6 { font-family: ${t.fontHeading} !important; }
+
+/* Fond des cartes : « blanc » des cartes = couleur de fond des cartes du thème */
+.bg-white { background-color: ${t.bgCard}; }
 
 /* Primary backgrounds (toutes les variantes utilisées sur le site) */
 .bg-\\[\\#2d5f54\\],.bg-\\[\\#2f6b61\\],.bg-\\[\\#235249\\],.bg-\\[\\#2e4f4f\\] { background-color: ${t.primary} !important; }

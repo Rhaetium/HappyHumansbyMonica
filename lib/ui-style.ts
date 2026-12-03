@@ -2,8 +2,8 @@
 // Lus côté serveur (app/layout.tsx) et posés en attributs sur <html> ; les règles sont dans app/globals.css.
 
 export type UiStyleSetting = {
-  key: 'ui_button' | 'ui_card' | 'ui_shadow'
-  attr: 'data-ui-button' | 'data-ui-card' | 'data-ui-shadow'
+  key: 'ui_button' | 'ui_card' | 'ui_shadow' | 'ui_density'
+  attr: 'data-ui-button' | 'data-ui-card' | 'data-ui-shadow' | 'data-ui-density'
   label: string
   value: string
   options: string[]
@@ -17,6 +17,8 @@ export const UI_STYLE_SETTINGS: UiStyleSetting[] = [
     options: ['large', 'small', 'square'], optionLabels: ['Très arrondi (actuel)', 'Peu arrondi', 'Carrés'] },
   { key: 'ui_shadow', attr: 'data-ui-shadow', label: 'Ombres des cartes', value: 'soft',
     options: ['soft', 'none', 'strong'], optionLabels: ['Légères (actuel)', 'Aucune (à plat)', 'Marquées'] },
+  { key: 'ui_density', attr: 'data-ui-density', label: 'Espacement des sections', value: 'normal',
+    options: ['normal', 'compact', 'airy'], optionLabels: ['Normal (actuel)', 'Resserré', 'Aéré'] },
 ]
 
 /** Valeur valable pour un réglage, sinon celle par défaut. */
