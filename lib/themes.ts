@@ -261,6 +261,7 @@ export function buildThemeCSS(t: ThemeTokens): string {
   --hh-light: ${t.light};
   --hh-accent: ${t.accent};
   --hh-accent-light: ${t.accentLight};
+  --hh-accent-dark: color-mix(in srgb, ${t.accent} 52%, black);
   --hh-bg: ${t.bg};
   --hh-bg-card: ${t.bgCard};
   --hh-text: ${t.text};

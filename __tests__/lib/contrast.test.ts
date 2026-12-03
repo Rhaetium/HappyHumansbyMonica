@@ -45,9 +45,19 @@ describe('contraste des textes (WCAG AA : 4,5:1)', () => {
   })
 
   it('tous les textes du pied de page sont lisibles sur son fond vert foncé', () => {
-    const colors = [...read('components/Footer.tsx').matchAll(/(?<![A-Za-z])color:\s*'(#[0-9a-fA-F]{6})'/g)].map(m => m[1])
-    expect(colors.length).toBeGreaterThan(3)
+    const footer = read('components/Footer.tsx')
+    // Couleurs en dur (hexadécimal) : chacune doit être lisible
+    const colors = [...footer.matchAll(/(?<![A-Za-z])color:\s*'(#[0-9a-fA-F]{6})'/g)].map(m => m[1])
     for (const c of new Set(colors)) expect(contrast(c, FOOTER_GREEN), `${c} sur ${FOOTER_GREEN}`).toBeGreaterThanOrEqual(AA)
+    // Texte courant = 70 % du fond clair du thème + 30 % de sa couleur sombre (suit le thème) : lisible avec les couleurs de la charte
+    const MIX = 'color-mix(in srgb, var(--hh-bg) 70%, var(--hh-dark))'
+    expect(footer.split(MIX).length - 1).toBeGreaterThan(3)
+    const mix = (a: string, b: string, pa: number) => {
+      const x = parseInt(a.slice(1), 16), y = parseInt(b.slice(1), 16)
+      const ch = (sh: number) => Math.round(((x >> sh) & 255) * pa + ((y >> sh) & 255) * (1 - pa))
+      return '#' + [16, 8, 0].map(sh => ch(sh).toString(16).padStart(2, '0')).join('')
+    }
+    expect(contrast(mix(CREAM, FOOTER_GREEN, 0.7), FOOTER_GREEN)).toBeGreaterThanOrEqual(AA)
   })
 })
 

@@ -65,7 +65,7 @@ export default function BlogClientPage({ posts }: Props) {
           alt={c.t_ecriture_et_reflexion}
           className="absolute inset-0 h-full w-full object-cover opacity-25"
         />
-        <div className="hh-hero-veil absolute inset-0 bg-gradient-to-br from-stone-950/80 via-stone-900/75 to-amber-950/65" />
+        <div className="hh-hero-veil absolute inset-0 bg-gradient-to-br from-stone-950/80 via-stone-900/75 to-[color:color-mix(in_srgb,var(--hh-accent)_24%,black)]" />
         <div className="relative mx-auto max-w-4xl text-center">
           <p className="mb-4 text-xs font-semibold uppercase tracking-[0.24em] text-amber-300">{c.get('hero_badge')}</p>
           <h1 className="mb-6 text-5xl font-serif font-light leading-tight md:text-7xl whitespace-pre-line">
@@ -348,7 +348,7 @@ function ArticleCard({ post }: { post: BlogPost & { formattedDate: string } }) {
           )}
           {post.category && (
             <div className="absolute left-4 top-4">
-              <span className="rounded-full bg-amber-700/90 px-2.5 py-1 text-xs font-semibold text-white backdrop-blur-sm">
+              <span className="rounded-full bg-amber-700 px-2.5 py-1 text-xs font-semibold text-white backdrop-blur-sm">
                 {post.category}
               </span>
             </div>

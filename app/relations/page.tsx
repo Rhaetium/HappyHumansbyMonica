@@ -104,7 +104,7 @@ const buildAttachmentStyles = (c: CmsResult) => [
     icon: 'wave' as IconName,
     label: c.t_anxieux_2,
     percent: '~20 %',
-    color: '#b45309',
+    color: 'var(--hh-accent-dark)',
     bg: 'rgba(180,83,9,0.07)',
     desc: c.t_peur_du_rejet_et,
   },
@@ -239,8 +239,8 @@ export default function RelationsPage() {
           </div>
           <div className="flex flex-col md:flex-row gap-6 items-stretch">
             <div className="flex-1 rounded-2xl p-7 text-center" style={{ background: 'rgba(180,83,9,0.07)', border: '1px solid rgba(180,83,9,0.15)' }}>
-              <div className="mb-3 flex justify-center" style={{ color: '#b45309' }}><Icon name="wave" size={40} /></div>
-              <h3 className="font-semibold text-lg mb-2" style={{ color: '#b45309' }}>{c.get('manifestations_anxious_title')}</h3>
+              <div className="mb-3 flex justify-center" style={{ color: 'var(--hh-accent-dark)' }}><Icon name="wave" size={40} /></div>
+              <h3 className="font-semibold text-lg mb-2" style={{ color: 'var(--hh-accent-dark)' }}>{c.get('manifestations_anxious_title')}</h3>
               <p className="text-sm text-stone-600 leading-relaxed">{c.get('manifestations_anxious_desc')}</p>
             </div>
             <div className="flex items-center justify-center text-3xl md:text-5xl text-stone-300 font-light select-none">
@@ -335,7 +335,7 @@ export default function RelationsPage() {
               </p>
               <ul className="space-y-3 text-sm text-stone-600">
                 <li className="flex items-start gap-2"><span style={{ color: 'var(--hh-primary)' }}><Icon name="leaf" size={18} className="mt-0.5" /></span><span><strong>{c.get('work_secure_label')}</strong> {c.get('work_secure_desc')}</span></li>
-                <li className="flex items-start gap-2"><span style={{ color: '#b45309' }}><Icon name="wave" size={18} className="mt-0.5" /></span><span><strong>{c.get('work_anxious_label')}</strong> {c.get('work_anxious_desc')}</span></li>
+                <li className="flex items-start gap-2"><span style={{ color: 'var(--hh-accent-dark)' }}><Icon name="wave" size={18} className="mt-0.5" /></span><span><strong>{c.get('work_anxious_label')}</strong> {c.get('work_anxious_desc')}</span></li>
                 <li className="flex items-start gap-2"><span style={{ color: '#1d4ed8' }}><Icon name="wind" size={18} className="mt-0.5" /></span><span><strong>{c.get('work_avoidant_label')}</strong> {c.get('work_avoidant_desc')}</span></li>
               </ul>
             </div>
