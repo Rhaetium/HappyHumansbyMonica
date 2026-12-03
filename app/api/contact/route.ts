@@ -3,6 +3,8 @@ import { DEFAULT_CONTACT_EMAIL } from '@/lib/site-contact';
 import { createClient } from '@supabase/supabase-js'
 import { sendEmail, contactConfirmationHtml, adminNotifHtml } from '@/lib/send-email'
 import { loadConnectionEnv } from '@/lib/connections'
+import { getKvSettings } from '@/lib/cms-settings-server'
+import { emailSubject } from '@/lib/email-subjects'
 
 function getSupabase() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL
@@ -36,9 +38,11 @@ export async function POST(req: NextRequest) {
     }
 
     const adminEmail = (await loadConnectionEnv()).ADMIN_EMAIL || DEFAULT_CONTACT_EMAIL
+    // Objets et textes réglables dans ⚙️ Paramètres → 📧 Emails automatiques
+    const kv = await getKvSettings()
     Promise.all([
-      sendEmail({ to: email,       subject: 'Message bien reçu — Happy Humans',    html: contactConfirmationHtml(name) }),
-      sendEmail({ to: adminEmail,  subject: `Nouveau message — ${name}`,            html: adminNotifHtml({ name, email, message }) }),
+      sendEmail({ to: email,       subject: emailSubject('contact_confirmation', kv, { name }), html: contactConfirmationHtml(name, kv) }),
+      sendEmail({ to: adminEmail,  subject: emailSubject('admin_notice', kv, { name }),         html: adminNotifHtml({ name, email, message }, kv) }),
     ]).catch(() => {})
 
     return NextResponse.json({ success: true })

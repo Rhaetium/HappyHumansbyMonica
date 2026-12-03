@@ -17,6 +17,7 @@ import { unsplashSrcSet } from '@/lib/image-srcset'
 import { stripBrandSuffix } from '@/lib/site-seo'
 import { getPageContent } from '@/lib/cms-content-server'
 import { BLOG_DEFAULTS } from '@/lib/cms-defaults/blog'
+import { SITE_DEFAULTS } from '@/lib/cms-defaults/site'
 
 export const revalidate = 60
 
@@ -34,7 +35,7 @@ export async function generateStaticParams() {
 export async function generateMetadata(props: Props): Promise<Metadata> {
   const params = await props.params;
   const post = await getPostBySlug(params.slug)
-  if (!post) return { title: 'Article introuvable' }
+  if (!post) return { title: (await getPageContent('site', SITE_DEFAULTS)).notfound_badge }
 
   const ogImage = post.og_image ?? post.featured_image ?? DEFAULT_OG
   const canonical = `${SITE_URL}/blog/${post.slug}`

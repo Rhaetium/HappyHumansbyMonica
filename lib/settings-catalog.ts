@@ -5,6 +5,7 @@ import { CALENDLY_BASE_DEFAULT, CALENDLY_EVENT_PLACEHOLDER } from '@/lib/calendl
 import { EMAIL_SUBJECT_DEFAULTS, EMAIL_SUBJECT_SETTING } from '@/lib/email-subjects';
 import { DEFAULT_LANGUAGES, DEFAULT_PERSON_JOB_TITLE, DEFAULT_PERSON_NAME, DEFAULT_SEO_KEYWORDS } from '@/lib/site-seo';
 import { UI_STYLE_SETTINGS } from '@/lib/ui-style';
+import { EMAIL_TEXT_DEFAULTS, EMAIL_TEXT_LABELS, emailTextKey, type EmailTextId } from '@/lib/email-texts';
 import { HERO_BLUR_LABELS, HERO_BLUR_OPTIONS, HERO_OPACITY_LABELS, HERO_OPACITY_OPTIONS, HERO_PHOTO_PAGES, HERO_POSITION_LABELS, HERO_POSITION_OPTIONS, heroOpacityKey } from '@/lib/hero-photo';
 import { SITE_URL } from '@/lib/site-url';
 
@@ -77,6 +78,11 @@ export const SETTINGS_CATALOG = [
   { key: 'instagram_handle', label: 'Instagram @handle',           group_name: 'social',   type: 'text',     value: '' },
   { key: 'facebook_url',     label: 'Facebook URL',                group_name: 'social',   type: 'text',     value: '' },
   // Objets des e-mails automatiques (le corps des messages reste dans lib/send-email.ts)
+  ...(Object.keys(EMAIL_TEXT_DEFAULTS) as EmailTextId[]).map(id => ({
+    key: emailTextKey(id), label: EMAIL_TEXT_LABELS[id], group_name: 'emails',
+    type: /body|footer|intro/.test(id) ? 'textarea' : 'text', value: EMAIL_TEXT_DEFAULTS[id],
+  })),
+  { key: 'email_newsletter_from', label: 'Newsletter de bienvenue — Adresse d’expédition (ex : Nom <adresse@votre-domaine.fr>, domaine validé dans Resend)', group_name: 'emails', type: 'text', value: '' },
   { key: EMAIL_SUBJECT_SETTING.booking_confirmation, label: 'Email — Objet « séance bien reçue » (visiteur)', group_name: 'emails', type: 'text', value: EMAIL_SUBJECT_DEFAULTS.booking_confirmation },
   { key: EMAIL_SUBJECT_SETTING.contact_confirmation, label: 'Email — Objet « message bien reçu » (visiteur)', group_name: 'emails', type: 'text', value: EMAIL_SUBJECT_DEFAULTS.contact_confirmation },
   { key: EMAIL_SUBJECT_SETTING.admin_notice, label: 'Email — Objet des notifications à Monica ({name} = nom du visiteur)', group_name: 'emails', type: 'text', value: EMAIL_SUBJECT_DEFAULTS.admin_notice },

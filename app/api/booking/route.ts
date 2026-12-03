@@ -73,8 +73,8 @@ export async function POST(req: NextRequest) {
   // Objets réglables dans ⚙️ Paramètres → 📧 Emails automatiques
   const kv = await getKvSettings();
   Promise.all([
-    sendEmail({ to: client_email, subject: emailSubject('booking_confirmation', kv, { name: client_name }), html: bookingConfirmationHtml(emailData) }),
-    sendEmail({ to: adminEmail,   subject: emailSubject('admin_notice', kv, { name: client_name }),       html: adminNotifHtml(emailData) }),
+    sendEmail({ to: client_email, subject: emailSubject('booking_confirmation', kv, { name: client_name }), html: bookingConfirmationHtml(emailData, kv) }),
+    sendEmail({ to: adminEmail,   subject: emailSubject('admin_notice', kv, { name: client_name }),       html: adminNotifHtml(emailData, kv) }),
   ]).catch(() => {});
 
   return NextResponse.json({ booking, success: true }, { status: 201 });

@@ -6,6 +6,8 @@ import { CustomBlockView } from '@/components/CustomSections'
 import { getPublishedCustomPage } from '@/lib/custom-pages-server'
 import { pageHref } from '@/lib/custom-pages'
 import { SITE_URL } from '@/lib/site-url'
+import { getPageContent } from '@/lib/cms-content-server'
+import { SITE_DEFAULTS } from '@/lib/cms-defaults/site'
 
 export const revalidate = 60
 
@@ -22,7 +24,7 @@ const DEFAULT_OG = `${SITE_URL}/og-happy-humans.jpg`
 export async function generateMetadata(props: Props): Promise<Metadata> {
   const { slug } = await props.params
   const page = await getPublishedCustomPage(slug)
-  if (!page) return { title: 'Page introuvable' }
+  if (!page) return { title: (await getPageContent('site', SITE_DEFAULTS)).notfound_badge }
 
   const title = page.seoTitle || page.title
   const description = page.seoDescription || page.intro

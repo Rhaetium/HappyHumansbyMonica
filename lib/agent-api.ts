@@ -94,14 +94,15 @@ export function validateAgentWrite(config: AgentPagesConfig, body: unknown): Age
 // ── Réglages (look, visibilité, logos, SEO…) ─────────────────────────────────────────────
 // Un agent ne les change pas directement : sa proposition est mise en attente (clé « pending_<réglage> ») et ne
 // s'applique que quand Monica clique sur « Publier » dans l'admin. Seuls ces groupes sont accessibles :
-// pas les e-mails, la réservation, la mesure d'audience ni les connexions (risque de détournement).
+// pas les adresses e-mail, la réservation, la mesure d'audience ni les connexions (risque de détournement) ; seuls les
+// TEXTES des e-mails automatiques (clés email_text_*) sont accessibles.
 export const AGENT_SETTING_GROUPS = ['theme', 'branding', 'seo', 'visibility', 'geo', 'ai-robots', 'footer', 'social'] as const
 export const PENDING_SETTING_PREFIX = 'pending_'
 
 export type AgentSettingDef = { key: string; label: string; group_name: string; type: string; value: string; options?: string[] }
 
 export function agentSettingDefs(catalog: readonly AgentSettingDef[]): AgentSettingDef[] {
-  return catalog.filter(s => (AGENT_SETTING_GROUPS as readonly string[]).includes(s.group_name) && !s.key.startsWith('secret_'))
+  return catalog.filter(s => !s.key.startsWith('secret_') && ((AGENT_SETTING_GROUPS as readonly string[]).includes(s.group_name) || s.key.startsWith('email_text_')))
 }
 
 const COLOR_KEY = /^theme_(primary|accent|dark|light|bg|bg_card|text)$/

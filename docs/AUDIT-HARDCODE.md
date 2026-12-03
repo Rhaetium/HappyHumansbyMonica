@@ -35,3 +35,11 @@ Bouton ✏️ Éditer : textes, photos, logos (en-tête et pied de page), menu, 
 
 ## Assistant / MCP (`/api/agent/mcp`)
 Outils : `list_pages`, `update_draft` (textes), `list_settings`, `update_settings` (look, logos, visibilité, SEO, GEO). Tout est **mis en attente** : Monica relit et publie dans Visibilité SEO & IA → « Propositions à relire ». Jamais accessibles à l'agent : e-mails, réservation, mesure d'audience, connexions, secrets.
+
+## Mise à jour : e-mails et métadonnées
+
+- **E-mails automatiques** (confirmation de réservation, de contact, bienvenue newsletter, notification admin) : textes, objets, couleurs et expéditeur newsletter réglables dans Paramètres → Emails automatiques (`lib/email-texts.ts`). Le MCP peut proposer les textes (`email_text_*`), jamais les adresses.
+- **Nom de marque** du gabarit de titre (`… | Marque`), `publisher` et `og:siteName` : réglage `site_name`.
+- **Page Témoignages** : titre, description et image de partage modifiables (Pages → Témoignages).
+- **Titres « introuvable » et « maintenance »** : repris des textes de la page « site » du CMS.
+- Reste volontairement dans le code : couleurs sémantiques (erreur/succès), messages d'erreur techniques de l'API.

@@ -54,6 +54,8 @@ export async function generateMetadata(): Promise<Metadata> {
   const ogImage = kv.og_image || '/og-happy-humans.jpg';
   const personName = kv.geo_person_name || DEFAULT_PERSON_NAME;
   const keywords = parseKeywords(kv.seo_keywords);
+  // Nom de la marque : Paramètres → Identité (site_name) ; « Happy Humans » n'est qu'un repli
+  const brandName = kv.site_name || 'Happy Humans';
   // Google Search Console : Monica colle la balise fournie par Google, on n'en garde que le jeton.
   const googleVerification = extractVerificationToken(kv.gsc_verification);
 
@@ -61,8 +63,9 @@ export async function generateMetadata(): Promise<Metadata> {
     ...baseMetadata,
     title: {
       default: seoTitle,
-      template: '%s | Happy Humans',
+      template: `%s | ${brandName}`,
     },
+    publisher: brandName,
     description: seoDescription,
     keywords,
     authors: [{ name: personName, url: SITE_URL }],
@@ -70,6 +73,7 @@ export async function generateMetadata(): Promise<Metadata> {
     ...(googleVerification ? { verification: { google: googleVerification } } : {}),
     openGraph: {
       ...baseMetadata.openGraph,
+      siteName: brandName,
       title: seoTitle,
       description: seoDescription,
       images: [

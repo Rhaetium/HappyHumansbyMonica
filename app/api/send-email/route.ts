@@ -24,13 +24,13 @@ export async function POST(req: NextRequest) {
 
   if (type === 'booking_confirmation') {
     subject = emailSubject('booking_confirmation', kv, { name: data?.name });
-    html = bookingConfirmationHtml(data || {});
+    html = bookingConfirmationHtml(data || {}, kv);
   } else if (type === 'contact_confirmation') {
     subject = emailSubject('contact_confirmation', kv, { name: data?.name });
-    html = contactConfirmationHtml(data?.name || '');
+    html = contactConfirmationHtml(data?.name || '', kv);
   } else if (type === 'booking_admin' || type === 'admin') {
     subject = emailSubject('admin_notice', kv, { name: data?.name });
-    html = adminNotifHtml(data || {});
+    html = adminNotifHtml(data || {}, kv);
   } else {
     return NextResponse.json({ error: `Type inconnu: ${type}` }, { status: 400 });
   }

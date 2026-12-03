@@ -40,7 +40,7 @@ export function buildReviewItems(
 type SettingDef = { key: string; label: string; group_name: string }
 const GROUP_LABELS: Record<string, string> = {
   theme: 'Look du site', branding: 'Logo et identité', seo: 'Référencement', visibility: 'Visibilité des pages',
-  geo: 'Référencement IA (GEO)', 'ai-robots': 'Robots IA', footer: 'Pied de page', social: 'Réseaux sociaux',
+  geo: 'Référencement IA (GEO)', 'ai-robots': 'Robots IA', footer: 'Pied de page', social: 'Réseaux sociaux', emails: 'E-mails automatiques',
 }
 
 /** Réglages proposés (clés pending_*) comparés à la valeur actuelle. */

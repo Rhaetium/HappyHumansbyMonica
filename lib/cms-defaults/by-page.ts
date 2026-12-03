@@ -19,6 +19,7 @@ import { RELATIONS_DEFAULTS } from './relations'
 import { SITE_DEFAULTS } from './site'
 import { SPARRING_PARTNER_DEFAULTS } from './sparring-partner'
 import { TEST_ATTACHEMENT_DEFAULTS } from './test-attachement'
+import { TEMOIGNAGES_DEFAULTS } from './temoignages'
 
 export const DEFAULTS_BY_PAGE: Record<string, Record<string, string>> = {
   home: HOME_DEFAULTS,
@@ -38,6 +39,7 @@ export const DEFAULTS_BY_PAGE: Record<string, Record<string, string>> = {
   'politique-confidentialite': POLITIQUE_CONFIDENTIALITE_DEFAULTS,
   site: SITE_DEFAULTS,
   'test-attachement': TEST_ATTACHEMENT_DEFAULTS,
+  temoignages: TEMOIGNAGES_DEFAULTS,
   compte: COMPTE_DEFAULTS,
   merci: MERCI_DEFAULTS,
 }

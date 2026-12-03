@@ -890,6 +890,15 @@ export const PAGES_CONFIG: Record<string, { label: string; emoji: string; sectio
       { key: 'maintenance_email', label: 'Maintenance — Adresse e-mail affichée', type: 'text' },
     ],
   },
+  temoignages: {
+    label: 'Témoignages',
+    emoji: '💬',
+    sections: [
+      { key: 'seo_title', label: 'Référencement Google — Titre (onglet du navigateur et résultat Google)', type: 'text' },
+      { key: 'seo_description', label: 'Référencement Google — Description (l’extrait sous le titre dans Google)', type: 'textarea' },
+      { key: 'seo_image', label: 'Référencement Google — Image de partage (Facebook, LinkedIn, WhatsApp…)', type: 'image' },
+    ],
+  },
   'test-attachement': {
     label: 'Test d’attachement',
     emoji: '🧪',
