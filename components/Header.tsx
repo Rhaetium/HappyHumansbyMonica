@@ -80,7 +80,7 @@ export default function Header() {
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6">
 
           <Link href="/" className={`flex items-center gap-3 transition-colors duration-200 ${logoPosition === 'center' ? 'mx-auto' : ''}`} aria-label={UI_LABELS.homeLink(siteName)}>
-            <SiteLogo url={logo.url} size={logo.size} shape={logo.shape} alt={showName ? '' : siteName} className="flex-shrink-0" />
+            <SiteLogo url={logo.url} size={logo.size} shape={logo.shape} alt={showName ? '' : siteName} className="flex-shrink-0" withNav />
             {showName && (
               <span
                 className={`text-${logoTextSize} font-${logoTextWeight} ${logoTextFont === 'serif' ? 'font-serif' : 'font-sans'} tracking-${logoTextTracking} ${logoTextLineHeight !== 'none' ? `leading-${logoTextLineHeight}` : ''}`}

@@ -4,6 +4,7 @@ import { useRef, useState } from 'react';
 import SiteLogo, { resolveLogo } from '@/components/SiteLogo';
 import { invalidateSiteSettings, useSiteSettings } from '@/hooks/useSiteSettings';
 import { uploadImage } from '@/lib/upload-client';
+import { isWideLogo, readImageSize, WIDE_LOGO_SETTINGS } from '@/lib/logo-shape';
 
 /**
  * Changer les logos directement depuis le site (mode « Éditer le site » → « Modifier le menu et le logo »).
@@ -45,11 +46,12 @@ function LogoRow({
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
 
-  const save = async (value: string) => {
+  const save = async (value: string, wide = false) => {
     const res = await fetch('/api/cms/settings', {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ updates: [{ key: settingKey, value }] }),
+      // Un logo large (une seule ligne) serait rogné en cercle et doublerait le nom du site : on règle les deux avec lui.
+      body: JSON.stringify({ updates: [{ key: settingKey, value }, ...(wide ? Object.entries(WIDE_LOGO_SETTINGS).map(([key, v]) => ({ key, value: v })) : [])] }),
     });
     if (!res.ok) {
       const data = await res.json().catch(() => ({}));
@@ -75,7 +77,14 @@ function LogoRow({
     const target = e.target;
     const file = target.files?.[0];
     if (!file) return;
-    void run(async () => save(await uploadImage(file)), 'Logo enregistré : il est déjà en place sur le site.').finally(() => { target.value = ''; });
+    let wide = false;
+    void run(async () => {
+      const [url, size] = await Promise.all([uploadImage(file), readImageSize(file)]);
+      wide = isWideLogo(size);
+      await save(url, wide);
+    }, 'Logo enregistré : il est déjà en place sur le site.').then(() => {
+      if (wide) setMessage({ ok: true, text: 'Logo enregistré, affiché en entier (sans découpe, et sans répéter le nom à côté : à réactiver dans Paramètres → Logo & Identité si votre logo ne l’écrit pas). Il est déjà en place sur le site.' });
+    }).finally(() => { target.value = ''; });
   };
 
   return (
