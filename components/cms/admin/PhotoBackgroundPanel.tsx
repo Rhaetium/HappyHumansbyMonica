@@ -3,7 +3,7 @@
 import { lbl, inp } from '@/components/cms/admin/styles';
 import {
   HERO_BLUR_LABELS, HERO_BLUR_OPTIONS, HERO_OPACITY_LABELS, HERO_OPACITY_OPTIONS, HERO_PHOTO_PAGES,
-  HERO_POSITION_LABELS, HERO_POSITION_OPTIONS, heroOpacityKey, heroPhotoStyle,
+  HERO_POSITION_LABELS, HERO_STYLE_LABELS, HERO_STYLE_OPTIONS, HERO_VEIL_LABELS, HERO_VEIL_OPTIONS, HERO_POSITION_OPTIONS, heroOpacityKey, heroPhotoStyle,
 } from '@/lib/hero-photo';
 
 type Props = {
@@ -35,6 +35,18 @@ export default function PhotoBackgroundPanel({ settings, onChange }: Props) {
       </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: '1rem', marginBottom: '1.25rem' }}>
+        <div>
+          <label style={lbl} htmlFor="set-hero_style">Fond du bandeau</label>
+          <select id="set-hero_style" value={get('hero_style', 'light')} onChange={e => onChange('hero_style', e.target.value)} style={{ ...inp, cursor: 'pointer' }}>
+            {HERO_STYLE_OPTIONS.map((o, i) => <option key={o} value={o}>{HERO_STYLE_LABELS[i]}</option>)}
+          </select>
+        </div>
+        <div>
+          <label style={lbl} htmlFor="set-hero_veil">Halo derrière le texte (fond blanc)</label>
+          <select id="set-hero_veil" value={get('hero_veil', '0.55')} onChange={e => onChange('hero_veil', e.target.value)} style={{ ...inp, cursor: 'pointer' }}>
+            {HERO_VEIL_OPTIONS.map((o, i) => <option key={o} value={o}>{HERO_VEIL_LABELS[i]}</option>)}
+          </select>
+        </div>
         <div>
           <label style={lbl} htmlFor="set-photo_hero_opacity">Visibilité (toutes les pages)</label>
           <select id="set-photo_hero_opacity" value={get('photo_hero_opacity', '0.5')} onChange={e => onChange('photo_hero_opacity', e.target.value)} style={{ ...inp, cursor: 'pointer' }}>
