@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from 'react'
 import SearchableOverview from '@/components/cms/SearchableOverview'
+import AgentApiPanel from '@/components/cms/admin/AgentApiPanel'
 import SearchConsoleStats from '@/components/cms/SearchConsoleStats'
 import { cleanGaId, cleanGtmId, type AnalyticsIds } from '@/lib/analytics-ids'
 
@@ -187,6 +188,7 @@ export default function VisibilityTab({ onGoto }: { onGoto: (tab: string) => voi
         <p style={{ margin: 0, color: '#666', fontSize: '.9rem' }}>Comment le site est trouvé, par Google comme par les assistants IA, et ce qu’il reste à améliorer.</p>
       </div>
       <SearchableOverview />
+      <AgentApiPanel />
       <div style={card}><SearchConsoleStats /></div>
       <AnalyticsCard />
       <ArticlesToImproveCard onGoto={onGoto} />

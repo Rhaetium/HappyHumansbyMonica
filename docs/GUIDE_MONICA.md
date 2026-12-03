@@ -206,5 +206,8 @@ Les outils « ✨ Générer avec l'IA » ont besoin d'une clé. Plusieurs fourni
 
 ## Laisser Searchable (ou un assistant IA) proposer des textes SEO
 
-Admin → **Connexions** → carte « API pour agents » → **Créer un jeton**. Copiez-le tout de suite (il ne s'affiche qu'une fois) et donnez-le à l'outil avec l'adresse `/api/agent/openapi` de votre site.
-L'outil ne peut qu'**écrire des brouillons** : vous relisez dans Pages, puis vous cliquez sur « Publier ». Pour couper l'accès à tout moment : « Révoquer ».
+Admin → **Visibilité SEO & IA** → carte « Searchable & assistants IA ».
+1. **Connecter l’outil** : cliquez, puis copiez les deux lignes affichées (adresse + jeton) dans l’outil. Le jeton ne s’affiche qu’une fois.
+2. **Propositions à relire** : chaque texte proposé s’affiche avec l’ancien texte barré. Cliquez sur **Publier** ou **Rejeter** (ou « Tout publier »).
+
+L’outil ne peut qu’écrire des brouillons : rien n’est en ligne sans votre clic. « Couper la connexion » ferme l’accès à tout moment.

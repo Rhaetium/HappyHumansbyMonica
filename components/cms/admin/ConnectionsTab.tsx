@@ -1,7 +1,6 @@
 'use client'
 
 import React, { useCallback, useEffect, useState } from 'react'
-import AgentApiPanel from '@/components/cms/admin/AgentApiPanel'
 import type { ConnectionStatus, ConnectionsStatus, FieldStatus } from '@/lib/connections'
 
 /**
@@ -126,7 +125,6 @@ export default function ConnectionsTab() {
           </div>
         </div>
       ))}
-      <AgentApiPanel />
     </div>
   )
 }

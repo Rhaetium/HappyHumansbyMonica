@@ -35,29 +35,62 @@ export function parseRpcBody(text: string): Json | null {
   return null
 }
 
-async function rpc(key: string, method: string, params: Json, fetchImpl: typeof fetch): Promise<Json> {
+async function post(key: string, payload: Json, fetchImpl: typeof fetch, sessionId?: string): Promise<Response> {
   const endpoint = process.env.SEARCHABLE_MCP_URL?.trim() || DEFAULT_ENDPOINT
-  let res: Response
   try {
-    res = await fetchImpl(endpoint, {
+    return await fetchImpl(endpoint, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         Accept: 'application/json, text/event-stream',
         Authorization: `Bearer ${key}`,
+        ...(sessionId ? { 'Mcp-Session-Id': sessionId } : {}),
       },
-      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
+      body: JSON.stringify(payload),
       signal: AbortSignal.timeout(20_000),
       cache: 'no-store',
     })
   } catch {
     throw new SearchableError('Searchable ne répond pas.', 'Réessayez dans quelques minutes.')
   }
+}
+
+const SESSION_HINT = /session|initializ/i
+
+/** Certains serveurs MCP exigent « initialize » avant tout appel : on le fait alors, une seule fois, et on réessaie. */
+async function openSession(key: string, fetchImpl: typeof fetch): Promise<string | undefined> {
+  const res = await post(key, {
+    jsonrpc: '2.0', id: 0, method: 'initialize',
+    params: { protocolVersion: '2025-03-26', capabilities: {}, clientInfo: { name: 'happy-humans-cms', version: '1.0.0' } },
+  }, fetchImpl)
+  if (!res.ok) return undefined
+  const sessionId = res.headers.get('mcp-session-id') ?? undefined
+  await res.text().catch(() => '')
+  await post(key, { jsonrpc: '2.0', method: 'notifications/initialized' }, fetchImpl, sessionId).then(r => r.text()).catch(() => '')
+  return sessionId
+}
+
+async function rpc(key: string, method: string, params: Json, fetchImpl: typeof fetch): Promise<Json> {
+  const payload = { jsonrpc: '2.0', id: 1, method, params }
+  let res = await post(key, payload, fetchImpl)
+  let text: string | null = null
+  const needsSession = async () => {
+    if ([400, 404, 405, 406, 409].includes(res.status)) return true
+    if (!res.ok) return false
+    text = await res.text()
+    const err = obj(parseRpcBody(text)?.error)
+    return SESSION_HINT.test(str(err.message))
+  }
+  if (res.status !== 401 && res.status !== 403 && (await needsSession())) {
+    const sessionId = await openSession(key, fetchImpl)
+    res = await post(key, payload, fetchImpl, sessionId)
+    text = null
+  }
   if (res.status === 401 || res.status === 403) {
     throw new SearchableError('Searchable refuse cette clé.', 'Vérifiez la clé dans Searchable (Paramètres → Intégrations → clés d’API), avec le droit de lecture.', 401)
   }
   if (!res.ok) throw new SearchableError(`Searchable a répondu une erreur (${res.status}).`, 'Réessayez dans quelques minutes.')
-  const body = parseRpcBody(await res.text())
+  const body = parseRpcBody(text ?? (await res.text()))
   if (!body) throw new SearchableError('Réponse de Searchable illisible.')
   const error = obj(body.error)
   if (Object.keys(error).length) throw new SearchableError(str(error.message) || 'Searchable a refusé la demande.')
