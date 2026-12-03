@@ -8,7 +8,7 @@ export const FOOTER_DEFAULTS: Record<string, string> = {
   description:            'Coaching & transformation avec Monica Schneider.',
   description_2:          'Une pratique qui relie leadership, authenticité, philosophie et transformation humaine.',
   linkedin_url:           'https://fr.linkedin.com/in/monica-schneider-philo-coaching',
-  photos_label:           'Photos : ',
+  photos_label:           '', // crédit photo : vide = aucune ligne (les photos du site sont celles de la marque)
   footer_nav_title:       'Navigation',
   footer_nav_home:        'Accueil',
   footer_nav_home_href: '/',
@@ -37,7 +37,7 @@ export const FOOTER_DEFAULTS: Record<string, string> = {
   copyright:              'Happy Humans \u2014 Monica Schneider. Tous droits réservés.',
   // ── Textes câblés automatiquement (étaient en dur dans la page) ──
   t_linkedin: "LinkedIn →",
-  t_unsplash: "Unsplash",
+  t_unsplash: "", // nom de la source, ex. « Unsplash » : vide = pas de lien
   t_mentions_legales: "Mentions légales",
   t_mentions_legales_href: '/mentions-legales',
   t_confidentialite: "Confidentialité",

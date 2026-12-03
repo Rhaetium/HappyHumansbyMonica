@@ -73,9 +73,11 @@ export default function Footer() {
         <div className="flex flex-col md:flex-row items-center justify-between gap-4 text-xs" style={{ color: '#a9c4bd' }}>
           <div>
             <p>&copy; {year} {c.get('copyright')}</p>
-            <p className="opacity-80 mt-1">
-              {c.get('photos_label')}<a href="https://unsplash.com" target="_blank" rel="noopener noreferrer" className="hover:opacity-70 transition">{c.t_unsplash}</a>
-            </p>
+            {(c.photos_label || c.t_unsplash) && (
+              <p className="opacity-80 mt-1">
+                {c.get('photos_label')}{c.t_unsplash && <a href="https://unsplash.com" target="_blank" rel="noopener noreferrer" className="hover:opacity-70 transition">{c.t_unsplash}</a>}
+              </p>
+            )}
           </div>
           <div className="flex gap-6">
             <Link href={safeHref(c.t_mentions_legales_href, '/mentions-legales')} className="hover:text-white transition">{c.t_mentions_legales}</Link>
