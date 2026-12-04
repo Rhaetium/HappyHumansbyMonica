@@ -20,6 +20,15 @@ Conséquence à ne jamais oublier : **changer un texte par défaut dans `lib/cms
 | Une clé d'API ou un mot de passe | Onglet Connexions (stocké chiffré, préfixe `secret_`). Jamais dans le code, un test, un message ou un fichier. La variable Vercel reste prioritaire. |
 | Le menu | Admin → Menu. Pas dans `Header.tsx`. |
 
+## Modifier le site avec Claude (abonnement Pro, sans clé API)
+
+Monica peut demander ses modifications à Claude **sans clé API** : Admin → Connexions → « Claude, Searchable & assistants IA » → *Connecter l'outil*, puis copier dans Claude Desktop (ou Claude Code) la configuration affichée une seule fois. Claude parle alors au serveur MCP du site (`/api/agent/mcp`) avec un jeton qu'elle peut couper à tout moment.
+
+- **Supabase reste la source de vérité** : Claude lit puis écrit le contenu directement dans la base, jamais dans le code. Outils : `list_pages`, `update_draft` (textes, images, choix, **listes** comme la FAQ/les programmes/les témoignages, **ordre et masquage des sections**), `list_settings`, `update_settings`.
+- **Tout arrive en brouillon** : Monica relit (avant / après, en texte clair) et clique sur *Publier* ou *Rejeter*. Rien ne part en ligne sans elle.
+- **Garde-fous** : les listes sont validées contre `LIST_DEFS` (aucun champ inventé, 30 éléments au plus, liens de boutons filtrés par `safeHref`) ; les sections contre `PAGE_SECTIONS` (le bandeau d'ouverture et l'appel à l'action final ne peuvent pas être masqués) ; pas de HTML libre, pas de clés ni de secrets.
+- **Ce que Claude ne peut pas faire par ce canal** : ajouter un nouveau champ ou une nouvelle page. Cela demande une modification du code (voir le tableau ci-dessus) : une branche et une PR que Monica ou son responsable fusionne.
+
 ## Avant de dire « c'est fait »
 
 1. `npx tsc --noEmit`, `npx eslint app components lib __tests__`, `npx vitest run` passent.
