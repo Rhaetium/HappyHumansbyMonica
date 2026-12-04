@@ -4,8 +4,37 @@ import { PAGES_CONFIG } from '@/components/cms/admin/config'
 import { validateAgentWrite, writableFields } from '@/lib/agent-api'
 import { DEFAULTS_BY_PAGE } from '@/lib/cms-defaults/by-page'
 import { draftPage } from '@/lib/cms-drafts'
+import { LIST_DEFS, readList } from '@/lib/cms-lists'
+import { PAGE_SECTIONS, resolveSections } from '@/lib/cms-sections'
 
 export type ServiceResult<T> = { ok: true; value: T } | { ok: false; status: number; error: string; details?: string[] }
+
+type Row = { page: string; block_key: string; value: string | null }
+
+/**
+ * Pour une liste ou une disposition de sections : la forme attendue et le contenu actuellement affiché, afin qu'un
+ * agent écrive un JSON valide sans deviner. `current` = ce que voit le visiteur (JSON enregistré, sinon anciens champs).
+ */
+function structureOf(page: string, key: string, type: string, rows: Row[]): Record<string, unknown> {
+  const content: Record<string, string> = { ...(DEFAULTS_BY_PAGE[page] ?? {}) }
+  for (const r of rows) if (r.page === page && typeof r.value === 'string') content[r.block_key] = r.value
+  if (type === 'list' && LIST_DEFS[key]) {
+    const def = LIST_DEFS[key]
+    return {
+      itemFields: def.fields.map(f => ({ key: f.key, label: f.label, ...(f.options ? { options: f.options } : {}), ...(f.hint ? { hint: f.hint } : {}) })),
+      format: `JSON : un tableau d'éléments { ${def.fields.map(f => f.key).join(', ')} }. Vous remplacez TOUTE la liste : reprenez les éléments à garder.`,
+      current: readList(content, key),
+    }
+  }
+  if (type === 'sections' && PAGE_SECTIONS[page]) {
+    return {
+      sections: PAGE_SECTIONS[page].map(d => ({ id: d.id, label: d.label, ...(d.pin ? { locked: d.pin } : {}) })),
+      format: 'JSON : { "order": [ids dans l\'ordre voulu], "hidden": [ids à masquer] }. Les sections verrouillées (locked) ne bougent pas.',
+      currentOrder: resolveSections(PAGE_SECTIONS[page], content[key]),
+    }
+  }
+  return {}
+}
 
 export async function listAgentPages(db: SupabaseClient, only?: string | null): Promise<ServiceResult<unknown>> {
   const fieldsByPage = writableFields(PAGES_CONFIG as never)
@@ -24,6 +53,7 @@ export async function listAgentPages(db: SupabaseClient, only?: string | null): 
         fields: fieldsByPage[p].map(f => ({
           key: f.key, label: f.label, type: f.type,
           ...(f.options ? { options: f.options } : {}),
+          ...structureOf(p, f.key, f.type, rows),
           published: find(p, f.key), draft: find(draftPage(p), f.key), default: DEFAULTS_BY_PAGE[p]?.[f.key] ?? null,
         })),
       })),

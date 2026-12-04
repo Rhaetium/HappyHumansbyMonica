@@ -1,6 +1,8 @@
 // « Propositions à relire » : brouillons en attente, avec le texte actuel à côté, pour publier ou rejeter en un clic.
 // Logique pure (testée) ; la lecture en base est dans /api/cms/agent-drafts.
 import { writableFields, type AgentPagesConfig } from '@/lib/agent-api'
+import { LIST_DEFS, listItemName, readList } from '@/lib/cms-lists'
+import { PAGE_SECTIONS, resolveSections } from '@/lib/cms-sections'
 
 export type ReviewItem = {
   /** 'text' : texte d'une page (brouillon) ; 'setting' : réglage du site (look, logos, visibilité…) en attente */
@@ -15,6 +17,28 @@ export type ReviewItem = {
 }
 
 type Row = { page: string; block_key: string; value: string | null }
+
+/** Liste ou disposition de sections : rendues en texte lisible (le JSON brut n'a aucun sens pour Monica). */
+function describeStructured(type: string, page: string, key: string, value: string, base: Record<string, string>): string {
+  const content = { ...base, [key]: value }
+  if (type === 'list' && LIST_DEFS[key]) {
+    const def = LIST_DEFS[key]
+    const items = readList(content, key)
+    if (items.length === 0) return '(liste vide)'
+    return items.map((item, i) => {
+      const detail = def.fields.filter(f => f.key !== def.titleKey && (item[f.key] ?? '').trim()).map(f => `${f.label} : ${item[f.key].replace(/\s+/g, ' ').trim()}`)
+      return [`${i + 1}. ${listItemName(def, item, i)}`, ...detail.map(d => `   ${d}`)].join('\n')
+    }).join('\n')
+  }
+  if (type === 'sections' && PAGE_SECTIONS[page]) {
+    const defs = PAGE_SECTIONS[page]
+    const shown = resolveSections(defs, value || undefined)
+    const label = (id: string) => defs.find(d => d.id === id)?.label ?? id
+    const hidden = defs.filter(d => !shown.includes(d.id)).map(d => label(d.id))
+    return [...shown.map((id, i) => `${i + 1}. ${label(id)}`), ...(hidden.length ? [`Masquées : ${hidden.join(', ')}`] : [])].join('\n')
+  }
+  return value
+}
 
 export function buildReviewItems(
   config: AgentPagesConfig,
@@ -32,6 +56,16 @@ export function buildReviewItems(
     const current = (pub ?? defaults[page]?.[d.block_key] ?? '') as string
     const proposed = d.value ?? ''
     if (proposed === current) continue // brouillon identique à l'en ligne : rien à relire
+    if (field.type === 'list' || field.type === 'sections') {
+      // Le contenu en ligne = défauts de la page + valeurs publiées (anciens champs numérotés compris).
+      const base: Record<string, string> = { ...(defaults[page] ?? {}) }
+      for (const r of published) if (r.page === page && typeof r.value === 'string') base[r.block_key] = r.value
+      const before = describeStructured(field.type, page, d.block_key, current, base)
+      const after = describeStructured(field.type, page, d.block_key, proposed, base)
+      if (before === after) continue // même rendu : rien à relire
+      items.push({ page, pageLabel: config[page].label, key: d.block_key, label: field.label, current: before, proposed: after })
+      continue
+    }
     items.push({ page, pageLabel: config[page].label, key: d.block_key, label: field.label, current, proposed })
   }
   return items.sort((a, b) => a.pageLabel.localeCompare(b.pageLabel, 'fr') || a.label.localeCompare(b.label, 'fr'))
