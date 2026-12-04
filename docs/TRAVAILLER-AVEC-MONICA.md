@@ -29,6 +29,24 @@ Monica peut demander ses modifications à Claude **sans clé API** : Admin → C
 - **Garde-fous** : les listes sont validées contre `LIST_DEFS` (aucun champ inventé, 30 éléments au plus, liens de boutons filtrés par `safeHref`) ; les sections contre `PAGE_SECTIONS` (le bandeau d'ouverture et l'appel à l'action final ne peuvent pas être masqués) ; pas de HTML libre, pas de clés ni de secrets.
 - **Ce que Claude ne peut pas faire par ce canal** : ajouter un nouveau champ ou une nouvelle page. Cela demande une modification du code (voir le tableau ci-dessus) : une branche et une PR que Monica ou son responsable fusionne.
 
+## Aucune migration pour Monica
+
+Monica ne touche jamais à Supabase (ni SQL Editor, ni migration, ni table à créer). Tout ce qu'on ajoute doit se modifier **depuis le CMS** et vivre **dans Supabase**, avec les tables qui existent déjà :
+
+| Besoin | Où le ranger |
+|---|---|
+| Un texte, une image, un choix | `site_content` : une ligne `(page, block_key, value)` |
+| Une liste de cartes, une structure | `site_content` : **un seul champ** dont la valeur est du JSON (comme `faq_questions`, `sections_layout`) |
+| Un réglage du site | `cms_settings_kv` : `(key, value)` |
+| Un secret | `cms_settings_kv`, préfixe `secret_`, chiffré (onglet Connexions) |
+| Un brouillon | `site_content` avec `page = 'draft:<page>'` |
+
+Marche à suivre quand une demande semble exiger du code :
+1. Chercher d'abord si un champ ou un JSON de `site_content` / `cms_settings_kv` suffit (c'est presque toujours le cas).
+2. Sinon, ajouter le champ dans `lib/cms-defaults/<page>.ts` et `PAGES_CONFIG`, de sorte que Monica le règle ensuite seule dans l'admin (voir le tableau plus haut).
+3. Une donnée absente en base retombe toujours sur la valeur par défaut du code : jamais d'erreur ni d'écran blanc si une ligne manque.
+4. Une migration SQL n'est acceptable qu'en dernier recours, appliquée par le développeur (jamais demandée à Monica) et déclarée dans `__tests__/cms/no-new-migration.test.ts` avec sa raison. Ce test échoue sinon.
+
 ## Avant de dire « c'est fait »
 
 1. `npx tsc --noEmit`, `npx eslint app components lib __tests__`, `npx vitest run` passent.
@@ -49,6 +67,7 @@ Si un de ces tests échoue, **corrigez le code, pas le test**.
 
 - Fusionner une PR sans que Monica ou son responsable ait dit « fusionne ».
 - Inventer un prix, un chiffre, un témoignage ou une certification : les modèles et les articles ne reprennent que des faits déjà publiés, le reste est entre [crochets].
+- Demander à Monica d'exécuter une migration ou du SQL dans Supabase (voir « Aucune migration pour Monica »).
 - Écrire des secrets dans le dépôt (l'historique les garde même après suppression).
 - Contourner les brouillons : les pages historiques passent par « Enregistrer le brouillon » puis « Publier ».
 
