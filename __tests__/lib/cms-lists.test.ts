@@ -135,3 +135,15 @@ describe('édition de liste', () => {
     expect(items).toHaveLength(3)
   })
 })
+
+describe('Happiness Design — listes « Pour qui » et étapes', () => {
+  it('reprend les anciens champs pourqui_N_* et step_NN_* (numéros sur 2 chiffres)', () => {
+    const content = { pourqui_1_title: 'A', pourqui_2_desc: 'B', step_01_title: 'Un', step_12_desc: 'Douze' }
+    expect(readList(content, 'happiness_pourqui').map(i => i.title || i.desc)).toEqual(['A', 'B'])
+    expect(readList(content, 'happiness_steps').map(i => i.title || i.desc)).toEqual(['Un', 'Douze'])
+  })
+  it('une liste enregistrée remplace les anciens champs', () => {
+    const content = { happiness_steps: '[{"title":"Seule","desc":""}]', step_01_title: 'Ancien' }
+    expect(readList(content, 'happiness_steps').map(i => i.title)).toEqual(['Seule'])
+  })
+})

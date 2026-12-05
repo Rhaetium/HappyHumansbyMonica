@@ -7,6 +7,7 @@ import Link from 'next/link'
 import { useCmsContent } from '@/hooks/useCmsContent'
 import { useIllustrationPack } from '@/hooks/useIllustrationPack'
 import { HAPPINESS_DESIGN_DEFAULTS } from '@/lib/cms-defaults/happiness-design'
+import { readList } from '@/lib/cms-lists'
 import { PAGE_SECTIONS, resolveSections } from '@/lib/cms-sections'
 import { customSectionDefs, customSectionId, isCustomSectionId, parseBlocks } from '@/lib/custom-sections'
 import { CustomBlockView } from '@/components/CustomSections'
@@ -31,18 +32,18 @@ export default function HappinessDesignPage() {
     }
   })
 
-  const getStep = (i: number) => {
-    const num = String(i + 1).padStart(2, '0')
-    const titleKey = `step_${num}_title` as keyof typeof HAPPINESS_DESIGN_DEFAULTS
-    const descKey = `step_${num}_desc` as keyof typeof HAPPINESS_DESIGN_DEFAULTS
-    return {
-      n: num,
-      title: (c[titleKey] as string) || (HAPPINESS_DESIGN_DEFAULTS[titleKey] as string) || '',
-      desc: (c[descKey] as string) || (HAPPINESS_DESIGN_DEFAULTS[descKey] as string) || '',
-    }
-  }
-
-  const steps = Array.from({ length: 12 }, (_, i) => getStep(i))
+  // Étapes et cartes « Pour qui » : listes du CMS (ajout / suppression libres)
+  const steps = readList(c.content, 'happiness_steps').map((s, i) => ({
+    n: String(i + 1).padStart(2, '0'),
+    title: s.title,
+    desc: s.desc,
+  }))
+  const pourqui = readList(c.content, 'happiness_pourqui')
+  const POURQUI_ICONS = [
+    <><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></>,
+    <><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="11" y2="16"/></>,
+    <><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></>,
+  ]
 
   // ── Sections centrales réordonnables via le CMS ──────────────
   const sectionsJsx: Record<string, ReactNode> = {
@@ -74,27 +75,15 @@ export default function HappinessDesignPage() {
             <h2 className="text-2xl font-serif font-light text-stone-900 md:text-3xl">{c.get('pourqui_title')}</h2>
           </div>
           <div className="grid gap-6 md:grid-cols-3">
-            <div className="bg-[color:color-mix(in_srgb,var(--hh-bg),white_27%)] rounded-2xl p-6">
-              <div className="w-10 h-10 rounded-full bg-white flex items-center justify-center mb-4 shadow-sm">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--hh-primary)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
+            {pourqui.map((p, i) => (
+              <div key={i} className="bg-[color:color-mix(in_srgb,var(--hh-bg),white_27%)] rounded-2xl p-6">
+                <div className="w-10 h-10 rounded-full bg-white flex items-center justify-center mb-4 shadow-sm">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--hh-primary)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">{POURQUI_ICONS[i % POURQUI_ICONS.length]}</svg>
+                </div>
+                <h3 className="text-sm font-semibold text-stone-900 mb-2">{p.title}</h3>
+                <p className="text-xs text-stone-500 leading-relaxed">{p.desc}</p>
               </div>
-              <h3 className="text-sm font-semibold text-stone-900 mb-2">{c.get('pourqui_1_title')}</h3>
-              <p className="text-xs text-stone-500 leading-relaxed">{c.get('pourqui_1_desc', undefined, { multiline: true })}</p>
-            </div>
-            <div className="bg-[color:color-mix(in_srgb,var(--hh-bg),white_27%)] rounded-2xl p-6">
-              <div className="w-10 h-10 rounded-full bg-white flex items-center justify-center mb-4 shadow-sm">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--hh-primary)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="11" y2="16"/></svg>
-              </div>
-              <h3 className="text-sm font-semibold text-stone-900 mb-2">{c.get('pourqui_2_title')}</h3>
-              <p className="text-xs text-stone-500 leading-relaxed">{c.get('pourqui_2_desc', undefined, { multiline: true })}</p>
-            </div>
-            <div className="bg-[color:color-mix(in_srgb,var(--hh-bg),white_27%)] rounded-2xl p-6">
-              <div className="w-10 h-10 rounded-full bg-white flex items-center justify-center mb-4 shadow-sm">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--hh-primary)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
-              </div>
-              <h3 className="text-sm font-semibold text-stone-900 mb-2">{c.get('pourqui_3_title')}</h3>
-              <p className="text-xs text-stone-500 leading-relaxed">{c.get('pourqui_3_desc', undefined, { multiline: true })}</p>
-            </div>
+            ))}
           </div>
         </div>
       </section>
