@@ -4,6 +4,8 @@
  * toute seule dans l'onglet. Fichier SANS dépendance (ni React ni Next), testé.
  */
 
+import { resolvePack } from './theme-packs'
+
 type PageCfg = {
   label: string
   emoji: string
@@ -38,4 +40,15 @@ export function imageMatches(pageLabel: string, fieldLabel: string, query: strin
   if (words.length === 0) return true
   const hay = fold(`${pageLabel} ${fieldLabel}`)
   return words.every(w => hay.includes(w))
+}
+
+/**
+ * Image d'origine d'un champ quand la valeur par défaut de la page est vide : les 7 outils de Happiness Design
+ * retombent sur l'illustration du pack actif (outil_3_image → 3ᵉ illustration, outil_7_image_2 → seconde image de l'outil 7).
+ */
+export function packFallback(page: string, key: string, packId?: string): string {
+  if (page !== 'happiness-design') return ''
+  const m = /^outil_(\d)_image(_2)?$/.exec(key)
+  if (!m) return ''
+  return resolvePack(packId).slots.outils[Number(m[1]) - 1]?.[m[2] ? 1 : 0] ?? ''
 }

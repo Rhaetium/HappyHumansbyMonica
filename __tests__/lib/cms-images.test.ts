@@ -1,6 +1,6 @@
 ﻿import { describe, it, expect } from 'vitest'
 import { PAGES_CONFIG } from '@/components/cms/admin/config'
-import { imageFieldsByPage, imageMatches, shortImageLabel } from '@/lib/cms-images'
+import { imageFieldsByPage, imageMatches, packFallback, shortImageLabel } from '@/lib/cms-images'
 
 describe('cms-images', () => {
   it('liste les champs image de chaque page, et seulement eux', () => {
@@ -26,3 +26,17 @@ describe('cms-images', () => {
     expect(imageMatches('Accueil', 'Image', '')).toBe(true)
   })
 })
+
+describe('packFallback', () => {
+  it('rend l’illustration du pack pour les 7 outils, la seconde image pour l’outil 7', () => {
+    expect(packFallback('happiness-design', 'outil_3_image')).toContain('outil-3')
+    expect(packFallback('happiness-design', 'outil_7_image')).toContain('outil-7-v1')
+    expect(packFallback('happiness-design', 'outil_7_image_2')).toContain('outil-7-v2')
+  })
+  it('rend vide pour tout autre champ ou une autre page', () => {
+    expect(packFallback('happiness-design', 'hero_image')).toBe('')
+    expect(packFallback('coaching', 'outil_3_image')).toBe('')
+    expect(packFallback('happiness-design', 'outil_3_image_2')).toBe('')
+  })
+})
+
