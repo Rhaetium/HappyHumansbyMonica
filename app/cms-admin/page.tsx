@@ -59,6 +59,7 @@ import { SectionsEditor, ListEditor } from '@/components/cms/admin/StructureEdit
 import { SEO_TITLE_IDEAL, SEO_DESCRIPTION_IDEAL, SeoLengthHint } from '@/components/cms/admin/SeoLengthHint';
 import { PageHistoryPanel } from '@/components/cms/admin/PageHistoryPanel';
 import HelpTab from '@/components/cms/admin/HelpTab';
+import ImagesTab from '@/components/cms/admin/ImagesTab';
 import CommandPalette from '@/components/cms/admin/CommandPalette';
 import { buildCommands, isPaletteShortcut, type Command } from '@/lib/command-palette';
 
@@ -425,7 +426,7 @@ export default function CMSAdmin() {
   // eslint-disable-next-line react-hooks/set-state-in-effect -- chargements cursor/onglet depuis l'API
   useEffect(() => { if (authed) loadArticles(); }, [authed, loadArticles]);
   // eslint-disable-next-line react-hooks/set-state-in-effect -- chargements cursor/onglet depuis l'API
-  useEffect(() => { if (authed && (tab === 'settings' || tab === 'pages' || tab === 'fil-ariane' || tab === 'contenu' || tab === 'seo')) loadSettings(); }, [authed, tab, loadSettings]);
+  useEffect(() => { if (authed && (tab === 'settings' || tab === 'pages' || tab === 'fil-ariane' || tab === 'contenu' || tab === 'seo' || tab === 'images')) loadSettings(); }, [authed, tab, loadSettings]);
 
   // ── Rafraîchir l'aperçu après une sauvegarde réussie ──────
   useEffect(() => {
@@ -1054,6 +1055,7 @@ export default function CMSAdmin() {
     { id: 'ia', label: '🤖 IA', count: null },
     { id: 'connexions', label: '🔌 Connexions', count: null },
     { id: 'redirections', label: '↪️ Redirections', count: null },
+    { id: 'images',   label: '🏞️ Images & logos', count: null },
     { id: 'media',    label: '🖼️ Médiathèque', count: null },
     { id: 'booking',  label: '📅 Réservations', count: null },
     { id: 'messages', label: '💬 Messages', count: unreadVisitorCount(messages) || null },
@@ -1069,7 +1071,7 @@ export default function CMSAdmin() {
             pages: Object.entries(PAGES_CONFIG).map(([id, cfg]) => ({ id, label: `${cfg.emoji} ${cfg.label}` })),
             articles: articles.map(a => ({ id: a.id, title: a.title, published: a.published })),
             fields: contentIndex,
-          }, { canSave: isDirty && ['pages', 'settings', 'fil-ariane'].includes(tab) })}
+          }, { canSave: isDirty && ['pages', 'settings', 'fil-ariane', 'images'].includes(tab) })}
           onClose={() => setPaletteOpen(false)}
           onRun={(c: Command) => {
             setPaletteOpen(false);
@@ -1713,6 +1715,19 @@ export default function CMSAdmin() {
         {tab === 'aide' && <HelpTab onGoto={handleTabChange} tabLabel={id => (TABS.find(t => t.id === id)?.label ?? id).replace(/^[^\p{L}\p{N}]+/u, '')} />}
         {tab === 'connexions' && <ConnectionsTab />}
         {tab === 'redirections' && <RedirectsTab />}
+        {tab === 'images' && (
+          <ImagesTab
+            editedContent={editedContent}
+            baseline={baseline}
+            drafts={drafts}
+            setEditedContent={updater => setEditedContent(updater)}
+            onUpload={handleImageFile}
+            onSaveDraft={page => { void saveDraft(page) }}
+            onPublish={page => { void publishPage(page) }}
+            onOpenField={(page, key) => { handleTabChange('pages'); setActivePage(page); setFieldSearch(''); setRevealField({ page, key }); setHighlightField(true) }}
+            busy={savingSettings || publishing}
+          />
+        )}
         {tab === 'stats-google' && <SearchConsoleStats />}
 
         {tab === 'pages' && (
