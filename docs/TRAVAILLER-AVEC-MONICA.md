@@ -47,6 +47,12 @@ Marche à suivre quand une demande semble exiger du code :
 3. Une donnée absente en base retombe toujours sur la valeur par défaut du code : jamais d'erreur ni d'écran blanc si une ligne manque.
 4. Une migration SQL n'est acceptable qu'en dernier recours, appliquée par le développeur (jamais demandée à Monica) et déclarée dans `__tests__/cms/no-new-migration.test.ts` avec sa raison. Ce test échoue sinon.
 
+## Les demandes de Monica (issues GitHub)
+
+Monica dépose ses demandes avec le formulaire « Demande de modification du site » (admin → Aide → *Faire une demande de modification*, ou Issues → New issue). Chaque demande porte l'étiquette `demande-monica`.
+
+Pour les traiter : `gh issue list --label demande-monica`, une branche et une PR par demande, `Closes #N` dans la PR (l'issue se ferme à la fusion). Même règles qu'ailleurs : d'abord le CMS, rien sans aperçu si elle l'a coché, pas de fusion sans « fusionne ». Dans la réponse, dire où elle retouche elle-même le résultat.
+
 ## Avant de dire « c'est fait »
 
 1. `npx tsc --noEmit`, `npx eslint app components lib __tests__`, `npx vitest run` passent.

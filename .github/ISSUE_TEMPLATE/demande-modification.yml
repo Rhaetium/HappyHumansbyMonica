@@ -1,0 +1,42 @@
+﻿name: Demande de modification du site
+description: Je veux changer quelque chose sur happyhumans.fr (texte, image, bloc, page, comportement)
+title: "[Demande] "
+labels: ["demande-monica"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Écrivez comme vous parleriez, sans jargon. Une demande = un sujet. Vous n'avez pas à savoir si c'est faisable.
+  - type: input
+    id: page
+    attributes:
+      label: Sur quelle page ?
+      description: Adresse ou nom de la page (ex. Happiness Design, accueil, tous les bandeaux).
+    validations:
+      required: true
+  - type: textarea
+    id: souhait
+    attributes:
+      label: Ce que je voudrais
+      description: Ce que vous voyez aujourd'hui et ce que vous voulez à la place. Une capture d'écran collée ici aide beaucoup.
+    validations:
+      required: true
+  - type: dropdown
+    id: urgence
+    attributes:
+      label: C'est pour quand ?
+      options:
+        - Pas pressé
+        - Cette semaine
+        - Urgent (événement, lancement)
+    validations:
+      required: true
+  - type: checkboxes
+    id: cadre
+    attributes:
+      label: Précisions
+      options:
+        - label: Je veux voir un aperçu avant la mise en ligne
+          required: false
+        - label: Je veux pouvoir le modifier moi-même ensuite depuis l'admin
+          required: false
