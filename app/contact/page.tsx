@@ -36,7 +36,7 @@ export default function ContactPage() {
           <EditableImage page="contact" fieldKey="hero_image" variant="cover" duotone
             src={c.hero_image || CONTACT_DEFAULTS.hero_image}
             alt={c.t_espace_d_echange_calme}
-            className="absolute inset-0 h-full w-full object-cover opacity-20"
+            className="absolute inset-0 h-full w-full object-cover opacity-40"
           />
           <div className="hh-hero-veil absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
           <div className="relative z-10 max-w-3xl px-6 pb-12 md:px-16 md:pb-20">

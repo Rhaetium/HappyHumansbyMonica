@@ -160,7 +160,7 @@ export default function RelationsPage() {
         <EditableImage page="relations" fieldKey="hero_image" variant="cover" duotone
           src={c.hero_image}
           alt={c.t_connexion_humaine_mains_tendues}
-          className="absolute inset-0 h-full w-full object-cover opacity-20"
+          className="absolute inset-0 h-full w-full object-cover opacity-40"
         />
         <div className="relative mx-auto max-w-2xl">
           <p className="mb-3 text-xs font-bold uppercase tracking-[0.25em] text-amber-400">

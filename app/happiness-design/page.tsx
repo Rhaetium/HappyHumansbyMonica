@@ -52,7 +52,7 @@ export default function HappinessDesignPage() {
         <EditableImage page="happiness-design" fieldKey="hero_image" variant="cover" duotone
           src={c.hero_image}
           alt={c.t_lumiere_doree_symbolisant_la}
-          className="absolute inset-0 h-full w-full object-cover opacity-20"
+          className="absolute inset-0 h-full w-full object-cover opacity-40"
         />
         <div className="relative mx-auto max-w-3xl">
           <p className="mb-5 text-xs font-bold uppercase tracking-[0.25em] text-amber-400">{c.get('hero_badge')}</p>

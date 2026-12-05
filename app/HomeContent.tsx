@@ -92,7 +92,7 @@ export default function LandingPage({ faq = [] }: { faq?: HomeFaqItem[] }) {
         <EditableImage page="home" fieldKey="hero_image" variant="cover" duotone
           src={c.hero_image}
           alt={c.t_bureau_elegant_avec_lumiere}
-          className="absolute inset-0 h-full w-full object-cover opacity-20"
+          className="absolute inset-0 h-full w-full object-cover opacity-40"
         />
         <div className="hh-hero-veil absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(43,111,98,0.35),transparent_50%),radial-gradient(circle_at_bottom_left,rgba(182,140,94,0.2),transparent_40%)]" />
         <div className="relative mx-auto max-w-3xl">
