@@ -6,7 +6,7 @@ import { PAGE_DEFAULTS } from '@/lib/cms-page-defaults'
 import { SETTINGS_CATALOG } from '@/lib/settings-catalog'
 import { invalidateSiteSettings } from '@/hooks/useSiteSettings'
 import { uploadImage } from '@/lib/upload-client'
-import { imageFieldsByPage, imageMatches, shortImageLabel } from '@/lib/cms-images'
+import { imageFieldsByPage, imageMatches, packFallback, shortImageLabel } from '@/lib/cms-images'
 
 type Props = {
   editedContent: Record<string, string>
@@ -37,7 +37,7 @@ export default function ImagesTab({ editedContent, baseline, drafts, setEditedCo
   )
 
   const id = (page: string, key: string) => `${page}__${key}`
-  const original = (page: string, key: string) => PAGE_DEFAULTS[page]?.[key] ?? ''
+  const original = (page: string, key: string) => PAGE_DEFAULTS[page]?.[key] || packFallback(page, key)
   const current = (page: string, key: string) => editedContent[id(page, key)] ?? ''
   const set = (page: string, key: string, url: string) => setEditedContent(prev => ({ ...prev, [id(page, key)]: url }))
 
@@ -87,6 +87,7 @@ export default function ImagesTab({ editedContent, baseline, drafts, setEditedCo
             {group.fields.map(f => {
               const value = current(group.page, f.key)
               const shown = value || original(group.page, f.key)
+              const isCustom = !!value && value !== original(group.page, f.key)
               const isUnsaved = unsaved.some(u => u.key === f.key)
               const isDraft = !isUnsaved && id(group.page, f.key) in drafts
               return (
@@ -95,7 +96,7 @@ export default function ImagesTab({ editedContent, baseline, drafts, setEditedCo
                   <div style={{ flex: 1, minWidth: 180 }}>
                     <div style={{ fontSize: '.88rem', fontWeight: 600, color: '#333' }}>{shortImageLabel(f.label)}</div>
                     <div style={{ fontSize: '.75rem', color: '#888' }}>
-                      {value ? 'Image personnalisée' : 'Image d’origine du site'}
+                      {isCustom ? 'Image personnalisée' : 'Image d’origine du site'}
                       {isUnsaved && <span style={{ marginLeft: '.5rem', color: '#c2410c', fontWeight: 700 }}>● modifiée, pas enregistrée</span>}
                       {isDraft && <span style={{ marginLeft: '.5rem', color: '#01696f', fontWeight: 700 }}>📝 en brouillon</span>}
                     </div>
@@ -104,7 +105,7 @@ export default function ImagesTab({ editedContent, baseline, drafts, setEditedCo
                     ⬆️ Remplacer
                     <input type="file" accept="image/*" style={{ display: 'none' }} onChange={e => onUpload(e, url => set(group.page, f.key, url))} />
                   </label>
-                  {value && <button type="button" style={btnGhost} onClick={() => set(group.page, f.key, '')}>↩ Rétablir l’original</button>}
+                  {isCustom && <button type="button" style={btnGhost} onClick={() => set(group.page, f.key, '')}>↩ Rétablir l’original</button>}
                   <button type="button" style={btnGhost} onClick={() => onOpenField(group.page, f.key)}>Ouvrir dans la page</button>
                 </div>
               )
