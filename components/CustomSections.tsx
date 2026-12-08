@@ -340,7 +340,7 @@ function renderBlock(b: CustomBlock): React.ReactElement | null {
             </div>
             {b.image && (
               <div className="mx-auto flex flex-[0_1_240px] justify-center">
-                <img src={b.image} alt={b.imageAlt || ''} loading="lazy" className="h-auto w-full max-w-[240px] drop-shadow-[0_14px_18px_rgba(18,33,74,0.25)]" />
+                <img src={b.image} alt={b.imageAlt || ''} loading="lazy" className="h-auto w-full max-w-[260px] rounded-2xl shadow-[0_14px_30px_rgba(18,33,74,0.18)]" />
               </div>
             )}
           </div>

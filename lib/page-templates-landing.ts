@@ -63,6 +63,11 @@ export const LANDING_TEMPLATES: PageTemplate[] = [
         ].join('\n'),
       },
       {
+        type: 'split', title: 'Le changement devient élan.',
+        text: "Avant : le changement bloque.\nAprès : le changement devient élan.\n\nIci, on ne transmet pas un contenu. On crée les conditions pour que l'équipe change sa façon de collaborer, et de vivre le changement.",
+        image: `${IMG}/cactus-elan-cheval.webp`, imageAlt: 'Un cheval en cactus lancé au galop', layout: 'image-right',
+      },
+      {
         type: 'etapes', badge: 'Le parcours', title: 'Sept étapes, sept super pouvoirs',
         intro: 'Chaque outil répond à un problème que vivent les équipes, leurs managers et les RH. Neurosciences, psychologie positive, philosophie et coaching : à chaque étape, un pouvoir de plus.',
         text: [
@@ -205,8 +210,9 @@ export const LANDING_TEMPLATES: PageTemplate[] = [
         ].join('\n'),
       },
       {
-        type: 'citation', quote: "Mon attitude chaleureuse mais directe, qui les pousse à avancer avec courage, clarté et confiance, ainsi que la diversité des outils que j'utilise.",
-        author: 'Ce que mes clients apprécient',
+        type: 'split', badge: 'Ce que mes clients apprécient',
+        title: "Mon attitude chaleureuse mais directe, qui les pousse à avancer avec courage, clarté et confiance, ainsi que la diversité des outils que j'utilise.",
+        text: '', image: `${IMG}/cactus-en-fleur.webp`, imageAlt: 'Un grand cactus en fleur', layout: 'image-left',
       },
       {
         type: 'liens', badge: 'Travailler ensemble', title: 'Vous êtes…',
