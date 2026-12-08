@@ -16,11 +16,6 @@
       "source": "/politique-confidentialite",
       "destination": "/mentions-legales",
       "permanent": false
-    },
-    {
-      "source": "/:path((?!images|fonts|monica|happiness-design|contact|mentions-legales|favicon).+)",
-      "destination": "/",
-      "permanent": false
     }
   ]
 }

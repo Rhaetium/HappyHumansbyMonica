@@ -8,6 +8,6 @@ Site statique, indépendant du site Next.js et du CMS du dépôt : les trois lan
   sans commande de build. Le domaine happyhumans.fr est branché sur ce projet.
 - Pages : `index.html` (/), `happiness-design/`, `monica/`, `contact/`, `mentions-legales/`. Images dans `images/`,
   polices Fraunces et Figtree hébergées dans `fonts/` (pas de Google Fonts, pas de cookie).
-- `vercel.json` : adresses propres et renvoi des anciennes adresses du site vers l'accueil (temporaire, 307).
+- `vercel.json` : adresses propres et quelques anciennes adresses renvoyées vers leur page (307). Toute autre adresse affiche `404.html`, avec un lien vers l'accueil.
 
 Plus tard, ces pages seront intégrées au CMS et au site Next.js ; ce dossier pourra alors être supprimé.
