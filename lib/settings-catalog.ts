@@ -43,6 +43,10 @@ export const SETTINGS_CATALOG = [
   ...UI_STYLE_SETTINGS.map(u => ({ key: u.key, label: u.label, group_name: 'theme', type: 'select', value: u.value, options: u.options, optionLabels: u.optionLabels })),
   { key: 'photo_duotone',    label: 'Effet duotone sur les photos', group_name: 'theme',  type: 'select',   value: 'true', options: ['true', 'false'], optionLabels: ['Oui — photos teintées vert et or (charte)', 'Non — photos en couleurs naturelles'] },
   ...PHOTO_HERO_SETTINGS,
+  // Mode vitrine (lib/vitrine.ts) : seules quelques pages restent visibles, les autres renvoient vers l'accueil
+  { key: 'vitrine_mode',     label: 'Mode vitrine',               group_name: 'vitrine',  type: 'select',   value: 'false', options: ['false', 'true'], optionLabels: ['Coupé — tout le site est visible', 'Activé — seules les pages libres en ligne, l’accueil choisi et les pages gardées restent visibles'] },
+  { key: 'vitrine_home',     label: 'Page d’accueil en mode vitrine (adresse d’une page libre en ligne, ex. « conference » pour /p/conference)', group_name: 'vitrine', type: 'text', value: '' },
+  { key: 'vitrine_keep',     label: 'Autres pages gardées visibles (adresses séparées par des virgules, ex. « /contact, /blog »)', group_name: 'vitrine', type: 'text', value: '/contact' },
   // Branding
   { key: 'logo_url',           label: 'Logo du site (image)',       group_name: 'branding', type: 'image',    value: '' },
   { key: 'logo_size',          label: 'Taille du logo (px)',        group_name: 'branding', type: 'text',     value: '52' },

@@ -1027,6 +1027,7 @@ export const BRANDING_PANEL_KEYS = ['logo_url', 'logo_size', 'logo_shape', 'logo
 
 export const SETTINGS_GROUPS: Record<string, { label: string; emoji: string }> = {
   theme:      { label: 'Thème & Couleurs',  emoji: '🎨' },
+  vitrine:    { label: 'Mode vitrine',      emoji: '🪟' },
   branding:   { label: 'Logo & Identité',   emoji: '🖼' },
   general:    { label: 'Général',           emoji: '🌍' },
   booking:    { label: 'Réservation (Calendly)', emoji: '📅' },

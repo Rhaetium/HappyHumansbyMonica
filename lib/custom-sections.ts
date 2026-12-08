@@ -26,7 +26,17 @@ type BlockShape =
   | { id: string; type: 'temoignages'; title?: string; text: string }
   | { id: string; type: 'video'; url: string; title?: string; caption?: string }
   | { id: string; type: 'bouton'; label: string; href: string; align: TextAlign }
-  | { id: string; type: 'espace'; size: 'petit' | 'moyen' | 'grand' };
+  | { id: string; type: 'espace'; size: 'petit' | 'moyen' | 'grand' }
+  // ── Blocs « landing » (direction artistique Élan) : couleurs et polices du thème actif ──
+  | { id: string; type: 'ouverture'; badge?: string; title: string; text?: string; note?: string; image?: string; imageAlt?: string; imageShape: ImageShape; button?: string; href?: string; button2?: string; href2?: string }
+  | { id: string; type: 'bandeau'; badge?: string; quote: string; text?: string }
+  | { id: string; type: 'etapes'; badge?: string; title?: string; intro?: string; text: string }
+  | { id: string; type: 'frise'; badge?: string; title?: string; intro?: string; text: string }
+  | { id: string; type: 'offre'; badge?: string; title?: string; text: string; price: string; priceNote?: string; button?: string; href?: string; image?: string; imageAlt?: string }
+  | { id: string; type: 'liens'; badge?: string; title?: string; text: string };
+
+/** Forme de l'image du bloc d'ouverture : « rond » pour un portrait, « libre » pour une illustration détourée. */
+export type ImageShape = 'rond' | 'libre';
 
 /** Tout bloc peut recevoir des réglages avancés (fond, espacement, ancre, masquage) : voir lib/block-options.ts. */
 export type CustomBlock = BlockShape & { style?: BlockStyle };
@@ -50,6 +60,12 @@ export const BLOCK_TEMPLATES: { type: CustomBlockType; label: string; emoji: str
   { type: 'video', label: 'Vidéo (YouTube ou Vimeo)', emoji: '🎬' },
   { type: 'bouton', label: 'Bouton seul', emoji: '🔘' },
   { type: 'espace', label: 'Espace vide', emoji: '↕️' },
+  { type: 'ouverture', label: 'Ouverture de page (titre, image, boutons)', emoji: '🌅' },
+  { type: 'bandeau', label: 'Bandeau coloré (citation, vision)', emoji: '🎀' },
+  { type: 'etapes', label: 'Étapes numérotées (programme, outils)', emoji: '🔢' },
+  { type: 'frise', label: 'Frise chronologique (parcours)', emoji: '🧭' },
+  { type: 'offre', label: 'Offre et tarif', emoji: '💶' },
+  { type: 'liens', label: 'Cartes-liens (orienter vers d’autres pages)', emoji: '🧷' },
 ];
 
 export function makeId(): string {
@@ -71,6 +87,12 @@ export function blankBlock(type: CustomBlockType, id: string = makeId()): Custom
     case 'video': return { id, type, url: '' };
     case 'bouton': return { id, type, label: '', href: '/contact', align: 'center' };
     case 'espace': return { id, type, size: 'moyen' };
+    case 'ouverture': return { id, type, title: '', imageShape: 'libre' };
+    case 'bandeau': return { id, type, quote: '' };
+    case 'etapes': return { id, type, title: '', text: '' };
+    case 'frise': return { id, type, title: '', text: '' };
+    case 'offre': return { id, type, title: '', text: '', price: '' };
+    case 'liens': return { id, type, title: '', text: '' };
   }
 }
 

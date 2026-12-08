@@ -1,6 +1,6 @@
 import type React from 'react';
 import Link from 'next/link';
-import { parseCardLines, parseTestimonialLines, videoEmbedUrl, wrapperClasses } from '@/lib/block-options';
+import { parseCardLines, parseLinkCardLines, parseStepLines, parseTestimonialLines, parseTimelineLines, videoEmbedUrl, wrapperClasses } from '@/lib/block-options';
 import { parseBlocks, parseListLines, parseStatLines, validFaqItems, type CustomBlock } from '@/lib/custom-sections';
 import { faqPageSchema, safeJsonLd } from '@/lib/json-ld';
 
@@ -215,6 +215,155 @@ function renderBlock(b: CustomBlock): React.ReactElement | null {
             <Link href={b.href} className="inline-block rounded-full bg-[color:var(--hh-primary)] px-8 py-3 text-sm font-semibold text-white transition hover:bg-[color:var(--hh-dark)]">
               {b.label}
             </Link>
+          </div>
+        </section>
+      );
+    }
+    case 'ouverture': {
+      const rond = b.imageShape === 'rond';
+      return (
+        <section className="overflow-hidden bg-[color:var(--hh-primary)] text-white">
+          <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-10 px-6 py-16 md:px-10 md:py-20">
+            {b.image && rond && (
+              <div className="mx-auto flex flex-[0_1_300px] justify-center">
+                <img src={b.image} alt={b.imageAlt || ''} className="aspect-square w-full max-w-[280px] rounded-full border-[6px] border-[color:var(--hh-accent)] object-cover shadow-2xl" />
+              </div>
+            )}
+            <div className="min-w-0 flex-[1_1_480px]">
+              {b.badge && <p className="mb-4 text-xs font-bold uppercase tracking-[0.12em] text-white/80">{b.badge}</p>}
+              <h1 className="mb-5 text-4xl font-bold leading-[1.08] text-white md:text-[3.4rem]">{b.title}</h1>
+              {b.text && <p className="mb-7 whitespace-pre-line text-lg leading-relaxed text-white/90 md:text-xl">{b.text}</p>}
+              {(b.button && b.href) || (b.button2 && b.href2) ? (
+                <div className="flex flex-wrap items-center gap-3">
+                  {b.button && b.href && (
+                    <Link href={b.href} className="inline-block rounded-full bg-[color:var(--hh-accent)] px-7 py-4 text-base font-bold text-white transition hover:bg-white hover:text-[color:var(--hh-primary)]">{b.button}</Link>
+                  )}
+                  {b.button2 && b.href2 && (
+                    <Link href={b.href2} className="inline-block rounded-full border-2 border-white/60 px-6 py-3.5 text-base font-bold text-white transition hover:border-white">{b.button2}</Link>
+                  )}
+                </div>
+              ) : null}
+              {b.note && <p className="mt-4 whitespace-pre-line text-sm text-white/75">{b.note}</p>}
+            </div>
+            {b.image && !rond && (
+              <div className="mx-auto flex flex-[1_1_320px] justify-center">
+                <img src={b.image} alt={b.imageAlt || ''} className="h-auto w-full max-w-[440px] drop-shadow-[0_18px_24px_rgba(0,0,0,0.35)]" />
+              </div>
+            )}
+          </div>
+        </section>
+      );
+    }
+    case 'bandeau':
+      if (!b.quote) return null;
+      return (
+        <section className="bg-[color:var(--hh-bg)] px-6 py-12 md:px-10 md:py-16">
+          <div className="mx-auto max-w-5xl rounded-[28px] bg-[color:var(--hh-accent)] px-8 py-10 text-white md:px-12 md:py-12">
+            {b.badge && <p className="mb-4 text-xs font-bold uppercase tracking-[0.12em] text-white/85">{b.badge}</p>}
+            <p className="mb-4 font-serif text-2xl italic leading-snug md:text-3xl">{b.quote}</p>
+            {b.text && <p className="whitespace-pre-line text-base leading-relaxed text-white/90">{b.text}</p>}
+          </div>
+        </section>
+      );
+    case 'etapes': {
+      const groups = parseStepLines(b.text);
+      if (groups.length === 0) return null;
+      return (
+        <section className="bg-[color:var(--hh-bg)] px-6 py-16 md:px-10 md:py-20">
+          <div className="mx-auto max-w-6xl">
+            {b.badge && <p className="mb-3 text-xs font-bold uppercase tracking-[0.12em] text-[color:var(--hh-accent)]">{b.badge}</p>}
+            {b.title && <h2 className="mb-3 text-3xl font-bold text-[color:var(--hh-primary)] md:text-4xl">{b.title}</h2>}
+            {b.intro && <p className="mb-10 max-w-2xl whitespace-pre-line text-lg leading-relaxed text-stone-600">{b.intro}</p>}
+            {groups.map((g, gi) => (
+              <div key={gi} className="mb-9 last:mb-0">
+                {g.heading && <p className="mb-4 text-xs font-bold uppercase tracking-[0.12em] text-[color:var(--hh-accent)]">{g.heading}</p>}
+                <ol className="grid gap-4 md:grid-cols-2">
+                  {g.steps.map(st => (
+                    <li key={st.n} className="flex items-start gap-4 rounded-2xl bg-white p-5 shadow-[0_6px_20px_rgba(18,33,74,0.07)]">
+                      <span aria-hidden className="flex h-10 w-10 flex-none items-center justify-center rounded-full bg-[color:var(--hh-primary)] font-serif text-lg font-bold text-white">{st.n}</span>
+                      <div>
+                        <h3 className="mb-1 text-lg font-bold text-[color:var(--hh-primary)]">{st.title}</h3>
+                        {st.text && <p className="text-[0.97rem] leading-relaxed text-stone-600">{st.text}</p>}
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            ))}
+          </div>
+        </section>
+      );
+    }
+    case 'frise': {
+      const items = parseTimelineLines(b.text);
+      if (items.length === 0) return null;
+      return (
+        <section className="bg-[color:var(--hh-primary)] px-6 py-16 text-white md:px-10 md:py-20">
+          <div className="mx-auto max-w-6xl">
+            {b.badge && <p className="mb-3 text-xs font-bold uppercase tracking-[0.12em] text-[color:var(--hh-accent-light)]">{b.badge}</p>}
+            {b.title && <h2 className="mb-6 text-3xl font-bold text-white md:text-4xl">{b.title}</h2>}
+            {b.intro && <p className="mb-10 max-w-3xl whitespace-pre-line text-lg leading-relaxed text-white/85">{b.intro}</p>}
+            <ol className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+              {items.map((it, i) => (
+                <li key={i} className="border-t-[3px] border-[color:var(--hh-accent)] pt-4">
+                  <p className="mb-1.5 font-serif text-2xl font-bold text-[color:var(--hh-accent-light)]">{it.when}</p>
+                  {it.text && <p className="text-[0.95rem] leading-relaxed text-white/85">{it.text}</p>}
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+      );
+    }
+    case 'offre': {
+      const points = parseListLines(b.text);
+      return (
+        <section className="bg-white px-6 py-16 md:px-10 md:py-20">
+          <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-10">
+            <div className="min-w-0 flex-[1_1_460px]">
+              {b.badge && <p className="mb-3 text-xs font-bold uppercase tracking-[0.12em] text-[color:var(--hh-accent)]">{b.badge}</p>}
+              {b.title && <h2 className="mb-5 text-3xl font-bold text-[color:var(--hh-primary)] md:text-4xl">{b.title}</h2>}
+              {points.length > 0 && (
+                <ul className="mb-7 list-disc space-y-2 pl-5 text-lg leading-relaxed text-stone-700">
+                  {points.map((p, i) => <li key={i}>{p}</li>)}
+                </ul>
+              )}
+              {b.price && (
+                <div className="inline-block rounded-2xl bg-white p-6 shadow-[0_10px_30px_rgba(18,33,74,0.08)] ring-1 ring-stone-100">
+                  <p className="font-serif text-4xl font-bold text-[color:var(--hh-primary)] md:text-5xl">{b.price}</p>
+                  {b.priceNote && <p className="mt-1.5 text-sm text-stone-600">{b.priceNote}</p>}
+                </div>
+              )}
+              {b.button && b.href && (
+                <div className="mt-6"><Link href={b.href} className="inline-block rounded-full bg-[color:var(--hh-accent)] px-7 py-3.5 text-base font-bold text-white transition hover:bg-[color:var(--hh-primary)]">{b.button}</Link></div>
+              )}
+            </div>
+            {b.image && (
+              <div className="mx-auto flex flex-[0_1_240px] justify-center">
+                <img src={b.image} alt={b.imageAlt || ''} loading="lazy" className="h-auto w-full max-w-[240px] drop-shadow-[0_14px_18px_rgba(18,33,74,0.25)]" />
+              </div>
+            )}
+          </div>
+        </section>
+      );
+    }
+    case 'liens': {
+      const cards = parseLinkCardLines(b.text);
+      if (cards.length === 0) return null;
+      return (
+        <section className="bg-[color:var(--hh-bg)] px-6 py-16 md:px-10 md:py-20">
+          <div className="mx-auto max-w-6xl">
+            {b.badge && <p className="mb-3 text-xs font-bold uppercase tracking-[0.12em] text-[color:var(--hh-accent)]">{b.badge}</p>}
+            {b.title && <h2 className="mb-6 text-3xl font-bold text-[color:var(--hh-primary)] md:text-4xl">{b.title}</h2>}
+            <div className="grid gap-5 md:grid-cols-2">
+              {cards.map((c, i) => (
+                <Link key={i} href={c.href} className="block rounded-2xl bg-[color:var(--hh-primary)] p-7 text-white transition hover:bg-[color:var(--hh-dark)]">
+                  {c.kicker && <p className="mb-1.5 text-xs font-bold uppercase tracking-[0.12em] text-white/75">{c.kicker}</p>}
+                  <p className="mb-2 font-serif text-2xl font-bold">{c.title}</p>
+                  {c.text && <p className="text-base leading-relaxed text-white/85">{c.text} <span aria-hidden>→</span></p>}
+                </Link>
+              ))}
+            </div>
           </div>
         </section>
       );
