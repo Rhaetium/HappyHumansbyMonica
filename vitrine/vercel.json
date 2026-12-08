@@ -1,0 +1,26 @@
+{
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "redirects": [
+    {
+      "source": "/entreprises",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/a-propos",
+      "destination": "/monica",
+      "permanent": false
+    },
+    {
+      "source": "/politique-confidentialite",
+      "destination": "/mentions-legales",
+      "permanent": false
+    },
+    {
+      "source": "/:path((?!images|fonts|monica|happiness-design|contact|mentions-legales|favicon).*)",
+      "destination": "/",
+      "permanent": false
+    }
+  ]
+}
