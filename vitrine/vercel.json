@@ -18,7 +18,7 @@
       "permanent": false
     },
     {
-      "source": "/:path((?!images|fonts|monica|happiness-design|contact|mentions-legales|favicon).*)",
+      "source": "/:path((?!images|fonts|monica|happiness-design|contact|mentions-legales|favicon).+)",
       "destination": "/",
       "permanent": false
     }
