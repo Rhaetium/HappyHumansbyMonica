@@ -1,8 +1,6 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import Header from '@/components/Header'
-import Footer from '@/components/Footer'
-import { CustomBlockView } from '@/components/CustomSections'
+import CustomPageView from '@/components/CustomPageView'
 import { getPublishedCustomPage } from '@/lib/custom-pages-server'
 import { pageHref } from '@/lib/custom-pages'
 import { SITE_URL } from '@/lib/site-url'
@@ -53,23 +51,5 @@ export default async function CustomCmsPage(props: Props) {
   const page = await getPublishedCustomPage(slug)
   if (!page) notFound()
 
-  return (
-    <>
-      <Header />
-      <main className="pt-[72px]">
-        <section className="bg-[color:var(--hh-bg)] px-6 py-20 text-center md:px-10 md:py-24">
-          <h1 className="mx-auto max-w-3xl font-serif text-3xl font-light text-stone-900 md:text-5xl">{page.title}</h1>
-          {page.intro && (
-            <p className="mx-auto mt-6 max-w-2xl whitespace-pre-line text-base leading-relaxed text-stone-600 md:text-lg">
-              {page.intro}
-            </p>
-          )}
-        </section>
-        {page.blocks.map(b => (
-          <CustomBlockView key={b.id} b={b} />
-        ))}
-      </main>
-      <Footer />
-    </>
-  )
+  return <CustomPageView page={page} />
 }
