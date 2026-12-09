@@ -1,8 +1,27 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://happyhumans.fr/</loc></url>
-  <url><loc>https://happyhumans.fr/happiness-design</loc></url>
-  <url><loc>https://happyhumans.fr/monica</loc></url>
-  <url><loc>https://happyhumans.fr/contact</loc></url>
-  <url><loc>https://happyhumans.fr/mentions-legales</loc></url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+  <url>
+    <loc>https://happyhumans.fr/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <image:image><image:loc>https://happyhumans.fr/images/cactus-cerveau-fleuri.webp</image:loc></image:image>
+    <image:image><image:loc>https://happyhumans.fr/images/monica-portrait.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://happyhumans.fr/happiness-design</loc>
+    <lastmod>2026-12-09</lastmod>
+    <image:image><image:loc>https://happyhumans.fr/images/cactus-cadeau.webp</image:loc></image:image>
+    <image:image><image:loc>https://happyhumans.fr/images/cactus-force.webp</image:loc></image:image>
+    <image:image><image:loc>https://happyhumans.fr/images/monica-portrait.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://happyhumans.fr/monica</loc>
+    <lastmod>2026-12-09</lastmod>
+    <image:image><image:loc>https://happyhumans.fr/images/monica-portrait.jpg</image:loc></image:image>
+    <image:image><image:loc>https://happyhumans.fr/images/cactus-en-fleur.webp</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://happyhumans.fr/contact</loc>
+    <lastmod>2026-12-09</lastmod>
+  </url>
 </urlset>

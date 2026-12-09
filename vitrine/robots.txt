@@ -1,3 +1,27 @@
+# Happy Humans — happyhumans.fr
+# Tout le site est ouvert aux moteurs de recherche et aux assistants IA.
+
+# Moteurs de recherche et tous les autres robots
 User-agent: *
 Allow: /
+
+# Assistants IA qui citent le site dans leurs réponses (ChatGPT, Claude, Perplexity, Mistral…)
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: MistralAI-User
+Allow: /
+
+# Robots qui nourrissent les modèles d'IA (Gemini, Apple Intelligence, ChatGPT, Claude…)
+User-agent: GPTBot
+User-agent: ClaudeBot
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: meta-externalagent
+User-agent: CCBot
+Allow: /
+
 Sitemap: https://happyhumans.fr/sitemap.xml
