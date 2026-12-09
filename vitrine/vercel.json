@@ -3,9 +3,15 @@
   "trailingSlash": false,
   "redirects": [
     {
-      "source": "/entreprises",
-      "destination": "/",
-      "permanent": false
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.happyhumans.fr"
+        }
+      ],
+      "destination": "https://happyhumans.fr/:path*",
+      "permanent": true
     },
     {
       "source": "/a-propos",
@@ -16,6 +22,196 @@
       "source": "/politique-confidentialite",
       "destination": "/mentions-legales",
       "permanent": false
+    },
+    {
+      "source": "/coaching",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/sparring-partner",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/relations",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/faq",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/temoignages",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/booking",
+      "destination": "/contact",
+      "permanent": false
+    },
+    {
+      "source": "/merci",
+      "destination": "/contact",
+      "permanent": false
+    },
+    {
+      "source": "/test-attachement",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/stoos-ridge-notre-aventure-sur-la-crete-panoramique-2",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/stoos-ridge-notre-aventure-sur-la-crete-panoramique",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/:slug*",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/p/happiness-design",
+      "destination": "/happiness-design",
+      "permanent": false
+    },
+    {
+      "source": "/p/monica",
+      "destination": "/monica",
+      "permanent": false
+    },
+    {
+      "source": "/p/:slug*",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/q/:slug*",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/questionnaire/:slug*",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/en/:path*",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/planifier",
+      "destination": "/contact",
+      "permanent": true
+    },
+    {
+      "source": "/travel-planning-form",
+      "destination": "/contact",
+      "permanent": true
+    },
+    {
+      "source": "/travel-planning",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/travel-planner",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/nos-services",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/hotel-consulting",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/ai-hotellerie",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/etudes-de-cas",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/slow-travel",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/destinations/:path*",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/zurich",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/suisse",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/roumanie",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/madere",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/paris",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/sujets/:slug*",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/etiquettes/:slug*",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/bons-plans",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/a-propos-2",
+      "destination": "/monica",
+      "permanent": true
+    },
+    {
+      "source": "/presentation-3",
+      "destination": "/monica",
+      "permanent": true
+    },
+    {
+      "source": "/feed",
+      "destination": "/",
+      "permanent": true
     }
   ]
 }
