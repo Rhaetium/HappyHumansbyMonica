@@ -55,12 +55,9 @@ a{color:#2740c4}a:hover{color:#12214a}
 .path{display:flex;flex-direction:column;text-decoration:none;color:#1d2540;background:#fff;border-radius:24px;overflow:hidden;box-shadow:0 10px 30px rgba(18,33,74,.08);transition:transform .15s ease,box-shadow .15s ease}
 .path:hover{transform:translateY(-3px);box-shadow:0 16px 36px rgba(18,33,74,.14);color:#1d2540}
 .path:focus-visible{outline:3px solid #c01b62;outline-offset:3px}
-.path .pic{height:240px;overflow:hidden;background:#eef3fc}
-.path .pic img{width:100%;height:100%;object-fit:cover;object-position:center;display:block;transition:transform .3s ease}
+.path .pic{height:260px;overflow:hidden;background:#eef3fc;padding:24px 24px 8px;box-sizing:border-box}
+.path .pic img{width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 14px 18px rgba(18,33,74,.22));transition:transform .3s ease}
 .path:hover .pic img{transform:scale(1.03)}
-.path:not(.team) .pic img{object-position:center 28%}
-.path.team .pic{background:#fff;padding-top:16px;box-sizing:border-box}
-.path.team .pic img{object-fit:contain}
 .path .body{padding:28px 30px 32px;display:flex;flex-direction:column;gap:10px;flex:1}
 .path .who{margin:0;font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:13px;color:#c01b62}
 .path h3{font-family:'Fraunces',serif;font-weight:700;font-size:28px;line-height:1.2;color:#12214a;margin:0}
@@ -73,7 +70,7 @@ a{color:#2740c4}a:hover{color:#12214a}
 .me{background:#eef3fc;padding:80px 0}
 .me .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:40px 56px}
 .me .portrait{flex:0 1 260px;margin:0 auto;display:flex;justify-content:center}
-.me .portrait img{width:100%;max-width:240px;aspect-ratio:1/1;object-fit:cover;border-radius:50%;border:6px solid #c01b62;box-shadow:0 16px 32px rgba(18,33,74,.22)}
+.me .portrait img{width:100%;max-width:240px;height:auto;aspect-ratio:1/1;object-fit:cover;border-radius:50%;border:6px solid #c01b62;box-shadow:0 16px 32px rgba(18,33,74,.22)}
 .me .txt{flex:1 1 520px;min-width:0}
 .me blockquote{margin:8px 0 22px;font-family:'Fraunces',serif;font-weight:500;font-size:24px;line-height:1.4;color:#12214a}
 
@@ -87,7 +84,7 @@ a{color:#2740c4}a:hover{color:#12214a}
   .hero .sub{font-size:19px}
   .paths,.me{padding:56px 0}
   .h2{font-size:32px}
-  .path .pic{height:180px}
+  .path .pic{height:210px}
   .path .body{padding:24px 22px 26px}
   .path h3{font-size:24px}
   .me blockquote{font-size:20px}
@@ -126,7 +123,7 @@ a{color:#2740c4}a:hover{color:#12214a}
 <div class="grid2">
 
 <a class="path" href="/happiness-design">
-<div class="pic"><img src="/images/cactus-cadeau.webp" alt="" width="800" height="1000" loading="lazy"></div>
+<div class="pic"><img src="/images/cactus-cadeau.webp" alt="" width="916" height="1000" loading="lazy"></div>
 <div class="body">
 <p class="who">Pour les particuliers</p>
 <h3>Happiness Design</h3>
@@ -138,7 +135,7 @@ a{color:#2740c4}a:hover{color:#12214a}
 </a>
 
 <a class="path team" href="/entreprises">
-<div class="pic"><img src="/images/cactus-force.webp" alt="" width="900" height="900" loading="lazy"></div>
+<div class="pic"><img src="/images/cactus-force.webp" alt="" width="836" height="1000" loading="lazy"></div>
 <div class="body">
 <p class="who">Pour les entreprises et leurs équipes</p>
 <h3>7 outils pour retrouver son élan dans le changement</h3>
