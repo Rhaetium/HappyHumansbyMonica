@@ -1,12 +1,12 @@
 # Site vitrine Happy Humans (temporaire)
 
 Site statique, indépendant du site Next.js et du CMS du dépôt : les trois landing pages telles qu'elles ont été conçues
-(conférence « 7 outils » en accueil, Happiness Design, Monica), la page contact et les mentions légales.
+(conférence « 7 outils » sur /entreprises, Happiness Design, Monica), une page d’accueil qui oriente vers les deux offres, la page contact et les mentions légales.
 
 - Branche : `vitrine` (la branche `main` et le site Next.js ne sont pas modifiés).
 - Hébergement : un projet Vercel dédié, branche de production `vitrine`, dossier racine `vitrine`, framework « Other »,
   sans commande de build. Le domaine happyhumans.fr est branché sur ce projet.
-- Pages : `index.html` (/), `happiness-design/`, `monica/`, `contact/`, `mentions-legales/`. Images dans `images/`,
+- Pages : `index.html` (/, accueil à deux cartes : particuliers et entreprises), `entreprises/` (conférence « 7 outils »), `happiness-design/`, `monica/`, `contact/`, `mentions-legales/`. Images dans `images/`,
   polices Fraunces et Figtree hébergées dans `fonts/` (pas de Google Fonts, pas de cookie).
 - `vercel.json` : adresses propres, `www.happyhumans.fr` renvoyé vers `happyhumans.fr`, et les anciennes adresses renvoyées vers la page la plus proche. Temporaire (307) pour les pages du site Next.js qui pourraient revenir (coaching, blog, relations, /p/…) ; définitif (308) pour l’ancien site de voyage (destinations, sujets, etc.). Toute autre adresse affiche `404.html`, avec un lien vers l’accueil.
 - `llms.txt`, `robots.txt`, `sitemap.xml` : référencement (moteurs de recherche et assistants IA). À mettre à jour à chaque ajout ou retrait de page.
