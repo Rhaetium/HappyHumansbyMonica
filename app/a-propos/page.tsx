@@ -3,6 +3,7 @@ import { safeHref } from '@/lib/safe-href'
 import Header from '@/components/Header'
 import Footer from '@/components/Footer'
 import Link from 'next/link'
+import Image from 'next/image'
 import { useCmsContent } from '@/hooks/useCmsContent'
 import { A_PROPOS_DEFAULTS } from '@/lib/cms-defaults/a-propos'
 import { PAGE_SECTIONS, resolveSections } from '@/lib/cms-sections'
@@ -11,153 +12,108 @@ import { CustomBlockView } from '@/components/CustomSections'
 import { Fragment, type ReactNode } from 'react'
 import EditableImage from '@/components/EditableImage';
 
-// Une ligne du CMS = un élément (puces, repères) ; les lignes vides sont ignorées
-const lines = (v: string | undefined) => (v ?? '').split('\n').map(x => x.trim()).filter(Boolean)
-
 export default function AProposPage() {
   const c = useCmsContent('a-propos', A_PROPOS_DEFAULTS)
 
   // ── Sections de la page : ordre et affichage modifiables dans le CMS (admin → page → Structure) ──
   const sections: Record<string, ReactNode> = {
     hero: (
-      <section className="hh-hero relative overflow-hidden bg-stone-900">
+      <section className="hh-hero relative flex h-[55vh] items-end overflow-hidden bg-stone-900 md:h-[65vh]">
         <EditableImage page="a-propos" fieldKey="hero_image" variant="cover" duotone
           src={c.hero_image || A_PROPOS_DEFAULTS.hero_image}
           alt={c.t_monica_schneider_executive_coach}
           className="absolute inset-0 h-full w-full object-cover opacity-40"
         />
         <div className="hh-hero-veil absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
-        <div className="relative z-10 mx-auto flex max-w-5xl flex-wrap items-center gap-10 px-6 pb-16 pt-12 md:px-10 md:pb-24 md:pt-20">
-          {c.photo && (
-            <div className="mx-auto w-56 shrink-0 md:mx-0 md:w-72">
-              <EditableImage page="a-propos" fieldKey="photo" variant="block" src={c.photo} alt={c.t_monica_schneider}
-                className="aspect-square w-full rounded-full border-4 border-[color:var(--hh-accent)] object-cover object-top shadow-2xl" />
-            </div>
-          )}
-          <div className="min-w-0 flex-1 basis-80">
-            <p className="mb-4 text-xs font-bold uppercase tracking-[0.2em] text-amber-300">{c.get('hero_badge')}</p>
-            <h1 className="mb-4 text-4xl font-serif font-light leading-[1.1] text-white md:text-6xl">{c.get('page_title')}</h1>
-            <p className="mb-8 max-w-xl text-lg leading-relaxed text-gray-300">{c.get('intro_text', undefined, { multiline: true })}</p>
-            <Link href={safeHref(c.hero_cta_href, '/booking')} className="inline-flex rounded-full bg-[color:var(--hh-accent)] px-7 py-3 text-sm font-semibold text-white transition hover:opacity-90">
-              {c.get('hero_cta')}
-            </Link>
-          </div>
-        </div>
-      </section>
-    ),
-    pratique: (
-      <section className="bg-white py-20 md:py-28">
-        <div className="mx-auto max-w-5xl px-6 md:px-10">
-          <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-amber-800">{c.get('pratique_badge')}</p>
-          <h2 className="mb-8 text-3xl font-serif font-light leading-tight text-stone-900 md:text-4xl">{c.get('pratique_title')}</h2>
-          <div className="grid items-start gap-10 md:grid-cols-2">
-            <div className="space-y-4 text-base leading-relaxed text-stone-600">
-              <p>{c.get('pratique_p1')}</p>
-              <p>{c.get('pratique_p2')}</p>
-              <p>{c.get('pratique_p3')}</p>
-              <p>{c.get('pratique_p4')}</p>
-            </div>
-            <div className="space-y-5">
-              <div className="rounded-2xl bg-white p-7 shadow-md">
-                <p className="mb-3 font-semibold text-stone-900">{c.get('pratique_list_title')}</p>
-                <ul className="list-disc space-y-2 pl-5 text-sm leading-relaxed text-stone-600">
-                  {lines(c.pratique_list).map((l, i) => <li key={i}>{l}</li>)}
-                </ul>
-              </div>
-              <div className="rounded-2xl bg-[color:var(--hh-bg)] p-7">
-                <p className="mb-2 font-semibold text-stone-900">{c.get('mentoring_label')}</p>
-                <p className="text-sm leading-relaxed text-stone-600">{c.get('mentoring_text')}</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-    ),
-    vision: (
-      <section className="bg-white pb-20 md:pb-28">
-        <div className="mx-auto max-w-5xl px-6 md:px-10">
-          <div className="rounded-3xl bg-[color:var(--hh-primary)] p-8 text-white md:p-12">
-            <p className="mb-4 text-xs font-bold uppercase tracking-[0.2em] text-white/80">{c.get('vision_badge')}</p>
-            <p className="mb-5 text-2xl font-serif font-light italic leading-snug md:text-3xl">{c.get('vision_quote')}</p>
-            <p className="text-base leading-relaxed text-white/90">{c.get('vision_text', undefined, { multiline: true })}</p>
-          </div>
-        </div>
-      </section>
-    ),
-    formation: (
-      <section className="bg-[color:var(--hh-bg)] py-20 md:py-28">
-        <div className="mx-auto max-w-5xl px-6 md:px-10">
-          <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-amber-800">{c.get('formation_badge')}</p>
-          <h2 className="mb-8 text-3xl font-serif font-light text-stone-900 md:text-4xl">{c.get('formation_title')}</h2>
-          <div className="mb-10 grid gap-5 md:grid-cols-2">
-            <div className="rounded-2xl bg-white p-7 shadow-sm"><p className="mb-2 font-semibold text-stone-900">{c.get('formation_coaching_label')}</p><p className="text-sm leading-relaxed text-stone-600">{c.get('formation_coaching_text')}</p></div>
-            <div className="rounded-2xl bg-white p-7 shadow-sm"><p className="mb-2 font-semibold text-stone-900">{c.get('formation_philo_label')}</p><p className="text-sm leading-relaxed text-stone-600">{c.get('formation_philo_text')}</p></div>
-          </div>
-          <p className="mb-4 text-lg font-semibold text-stone-900">{c.get('memoire_title')}</p>
-          <div className="mb-10 grid gap-4 md:grid-cols-2">
-            {(['memoire_1', 'memoire_2'] as const).map((k, i) => (
-              <div key={k} className="flex items-start gap-4 rounded-2xl bg-white p-6 shadow-sm">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[color:var(--hh-dark)] font-serif font-bold text-white">{i + 1}</span>
-                <p className="text-sm leading-relaxed text-stone-600">{c.get(k, undefined, { multiline: true })}</p>
-              </div>
-            ))}
-          </div>
-          <p className="mb-4 max-w-3xl text-base leading-relaxed text-stone-700">{c.get('formation_text')}</p>
-          <Link href={safeHref(c.formation_cta_href, '/happiness-design')} className="text-sm font-semibold text-[color:var(--hh-primary)] hover:underline">{c.get('formation_cta')}</Link>
+        <div className="relative z-10 max-w-3xl px-6 pb-14 md:px-16 md:pb-24">
+          <p className="mb-4 text-xs font-bold uppercase tracking-[0.2em] text-amber-300">{c.get('hero_badge')}</p>
+          <h1 className="mb-5 text-4xl font-serif font-light leading-[1.1] text-white md:text-6xl">{c.get('page_title')}</h1>
+          <p className="max-w-xl text-base leading-relaxed text-gray-300">{c.get('intro_text', undefined, { multiline: true })}</p>
         </div>
       </section>
     ),
     parcours: (
-      <section className="bg-[color:var(--hh-dark)] py-20 text-white md:py-28">
+      <section className="bg-white py-20 md:py-28">
         <div className="mx-auto max-w-5xl px-6 md:px-10">
-          <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-amber-300">{c.get('parcours_badge')}</p>
-          <h2 className="mb-8 text-3xl font-serif font-light leading-tight text-white md:text-4xl">{c.get('parcours_title')}</h2>
-          <div className="mb-12 grid gap-8 text-base leading-relaxed text-white/90 md:grid-cols-2 md:gap-12">
-            <div className="space-y-4">
-              <p>{c.get('bio_p1', undefined, { multiline: true })}</p>
-              <p>{c.get('bio_p2')}</p>
+          <div className="grid items-start gap-12 md:grid-cols-5 md:gap-20">
+            <div className="space-y-5 md:col-span-3">
+              <p className="text-xs font-bold uppercase tracking-[0.2em] text-amber-800">{c.get('parcours_badge')}</p>
+              <h2 className="text-3xl font-serif font-light leading-tight text-stone-900 md:text-4xl">{c.get('parcours_title')}</h2>
+              <p className="text-lg text-stone-500 italic">{c.get('parcours_subtitle')}</p>
+              <div className="text-base leading-relaxed text-stone-600 space-y-4">
+                <p>{c.get('bio_p1')}</p>
+                <p>{c.get('bio_p2')}</p>
+                <p>{c.get('bio_p3')}</p>
+                <p>{c.get('bio_p4')}</p>
+                <p>{c.get('bio_p5')}</p>
+                <p>{c.get('bio_p6')}</p>
+                <p>{c.get('bio_p7')}</p>
+                <p>{c.get('bio_p8')}</p>
+              </div>
             </div>
-            <div className="space-y-4">
-              <p>{c.get('bio_p3')}</p>
-              <p>{c.get('bio_p4', undefined, { multiline: true })}</p>
-              <p>{c.get('bio_p5')}</p>
+            <div className="md:col-span-2 space-y-4">
+              {c.photo ? (
+                <EditableImage page="a-propos" fieldKey="photo" variant="block" src={c.photo} alt={c.t_monica_schneider} className="rounded-2xl object-cover object-top shadow-lg w-full h-80" />
+              ) : (
+                <div className="rounded-2xl bg-gradient-to-br from-[color:var(--hh-bg)] to-[color:var(--hh-bg)] h-80 flex items-center justify-center">
+                  <div className="text-center">
+                    <div className="w-20 h-20 rounded-full bg-[color:var(--hh-primary)] flex items-center justify-center text-white text-2xl font-serif font-bold mx-auto mb-3">{c.t_ms}</div>
+                    <p className="text-sm text-stone-500">{c.t_monica_schneider_2}</p>
+                  </div>
+                </div>
+              )}
             </div>
           </div>
-          <ol className="grid gap-6 sm:grid-cols-2 lg:grid-cols-5">
-            {lines(c.timeline_items).map((row, i) => {
-              const [year, ...rest] = row.split('|').map(x => x.trim())
-              return (
-                <li key={i} className="border-t-[3px] border-[color:var(--hh-accent)] pt-3">
-                  <p className="mb-1 font-serif text-xl font-bold text-amber-200">{year}</p>
-                  <p className="text-sm leading-relaxed text-white/90">{rest.map((r, j) => <span key={j} className="block">{r}</span>)}</p>
-                </li>
-              )
-            })}
-          </ol>
         </div>
       </section>
     ),
-    clients: (
-      <section className="bg-white py-16 md:py-20">
-        <div className="mx-auto max-w-3xl px-6 text-center md:px-10">
-          <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-amber-800">{c.get('clients_badge')}</p>
-          <p className="text-2xl font-serif font-light leading-snug text-stone-900 md:text-3xl">{c.get('clients_quote')}</p>
-        </div>
-      </section>
-    ),
-    offres: (
-      <section className="bg-white pb-20 pt-4 md:pb-28">
+    accompagnements: (
+      <section className="bg-[color:color-mix(in_srgb,var(--hh-bg),white_27%)] py-20 md:py-28">
         <div className="mx-auto max-w-5xl px-6 md:px-10">
-          <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-amber-800">{c.get('offres_badge')}</p>
-          <h2 className="mb-8 text-3xl font-serif font-light text-stone-900 md:text-4xl">{c.get('offres_title')}</h2>
-          <div className="grid gap-5 md:grid-cols-2">
-            {([1, 2] as const).map(n => (
-              <Link key={n} href={safeHref(c[`offre${n}_href`], n === 1 ? '/happiness-design' : '/entreprises')} className="block rounded-2xl bg-[color:var(--hh-dark)] p-7 text-white transition hover:opacity-95">
-                <p className="mb-2 text-xs font-bold uppercase tracking-[0.2em] text-amber-200">{c.get(`offre${n}_label`)}</p>
-                <p className="mb-2 text-2xl font-serif font-semibold">{c.get(`offre${n}_title`)}</p>
-                <p className="text-sm leading-relaxed text-white/90">{c.get(`offre${n}_text`)}</p>
+          <div className="mb-12 text-center">
+            <p className="mb-2 text-xs font-bold uppercase tracking-[0.2em] text-amber-800">{c.get('acc_badge')}</p>
+            <h2 className="text-3xl font-serif font-light text-stone-900 md:text-4xl">{c.get('acc_title')}</h2>
+            <p className="mt-3 text-stone-500 text-sm">{c.get('acc_subtitle', undefined, { multiline: true })}</p>
+          </div>
+          <div className="grid gap-8 md:grid-cols-2">
+            {/* Coaching */}
+            <div className="bg-white rounded-2xl p-8 shadow-sm">
+              <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-full bg-[color:var(--hh-bg)]">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--hh-primary)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 17l-6.2 4.3 2.4-7.4L2 9.4h7.6z"/></svg>
+              </div>
+              <h3 className="text-xl font-serif font-semibold text-stone-900 mb-4">{c.get('coaching_label')}</h3>
+              <p className="text-sm leading-relaxed text-stone-600">{c.get('coaching_text')}</p>
+              <Link href={safeHref(c.coaching_cta_href, '/coaching')} className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-[color:var(--hh-primary)] hover:underline">
+                {c.get('coaching_cta')}
               </Link>
-            ))}
+            </div>
+
+            {/* Mentoring */}
+            <div className="bg-white rounded-2xl p-8 shadow-sm">
+              <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-full bg-[color:var(--hh-bg)]">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--hh-primary)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+              </div>
+              <h3 className="text-xl font-serif font-semibold text-stone-900 mb-4">{c.get('mentoring_label')}</h3>
+              <p className="text-sm leading-relaxed text-stone-600">{c.get('mentoring_text')}</p>
+              <Link href={safeHref(c.mentoring_cta_href, '/contact')} className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-[color:var(--hh-primary)] hover:underline">
+                {c.get('mentoring_cta')}
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+    ),
+    happiness_design: (
+      <section className="bg-white py-16 md:py-20">
+        <div className="mx-auto max-w-3xl px-6 md:px-10">
+          <div className="rounded-2xl bg-[color:var(--hh-bg)] border border-amber-200 p-8 md:p-10">
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-amber-800 mb-3">{c.get('hd_badge')}</p>
+            <p className="text-base leading-relaxed text-stone-700 mb-6">
+              {c.get('hd_text', undefined, { multiline: true })}
+            </p>
+            <Link href={safeHref(c.hd_cta_href, '/happiness-design')} className="inline-flex items-center gap-2 text-sm font-semibold text-[color:var(--hh-primary)] hover:underline">
+              {c.get('hd_cta')}
+            </Link>
           </div>
         </div>
       </section>
@@ -165,11 +121,15 @@ export default function AProposPage() {
     cta: (
       <section className="bg-[color:var(--hh-primary)] py-16 text-center">
         <div className="mx-auto max-w-2xl px-6">
-          <h2 className="mb-3 text-2xl font-serif font-light text-white md:text-3xl">{c.get('footer_cta_title')}</h2>
-          <p className="mb-6 text-white/90">{c.get('footer_cta_text')}</p>
-          <Link href={safeHref(c.footer_cta_booking_href, '/booking')} className="inline-flex rounded-full bg-white px-7 py-3 text-sm font-semibold text-[color:var(--hh-primary)] transition hover:bg-amber-50">
-            {c.get('footer_cta_booking')}
-          </Link>
+          <h2 className="mb-4 text-2xl font-serif font-light text-white">{c.get('footer_cta_title')}</h2>
+          <div className="flex flex-wrap justify-center gap-4 mt-6">
+            <Link href={safeHref(c.footer_cta_coaching_href, '/coaching')} className="rounded-full bg-white px-7 py-3 text-sm font-semibold text-[color:var(--hh-primary)] hover:bg-amber-50 transition">
+              {c.get('footer_cta_coaching')}
+            </Link>
+            <Link href={safeHref(c.footer_cta_booking_href, '/booking')} className="rounded-full border border-white px-7 py-3 text-sm font-semibold text-white hover:bg-white/10 transition">
+              {c.get('footer_cta_booking')}
+            </Link>
+          </div>
         </div>
       </section>
     ),

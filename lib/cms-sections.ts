@@ -31,12 +31,9 @@ export const PAGE_SECTIONS: Record<string, SectionDef[]> = {
   ],
   'a-propos': [
     { id: 'hero', label: 'Bandeau d’ouverture', pin: 'start' },
-    { id: 'pratique', label: 'Ma pratique' },
-    { id: 'vision', label: 'Ma vision du coaching' },
-    { id: 'formation', label: 'Ma formation' },
-    { id: 'parcours', label: 'Mon parcours' },
-    { id: 'clients', label: 'Ce que mes clients apprécient' },
-    { id: 'offres', label: 'Travailler ensemble' },
+    { id: 'parcours', label: 'Le parcours' },
+    { id: 'accompagnements', label: 'Mes coachings et mentorings' },
+    { id: 'happiness_design', label: 'Happiness Design' },
     { id: 'cta', label: 'Appel à l’action final', pin: 'end' },
   ],
   coaching: [

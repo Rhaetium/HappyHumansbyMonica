@@ -22,8 +22,6 @@ import {
 import { extractVerificationToken } from '@/lib/search-console';
 import { SITE_URL } from '@/lib/site-url';
 import { resolveFromEnvironment } from '@/lib/analytics-ids';
-import SearchableAnalytics from '@/components/SearchableAnalytics';
-import { DEFAULT_SEARCHABLE_TOKEN } from '@/lib/searchable-analytics';
 import { uiStyleAttributes } from '@/lib/ui-style';
 import { heroVeilValue } from '@/lib/hero-photo';
 import { buildThemeCSS, customFontsHref, resolveTheme, googleFontsHref } from '@/lib/themes';
@@ -307,7 +305,6 @@ export default async function RootLayout({
               </CmsServerContent>
               <InlineEditor />
               <GoogleTagManager gtmId={analyticsIds.gtm} gaId={analyticsIds.ga} />
-              <SearchableAnalytics token={kv.searchable_site_token ?? DEFAULT_SEARCHABLE_TOKEN} siteUrl={SITE_URL} />
             </AuthProvider>
           </InlineEditProvider>
         </MaintenanceGate>
