@@ -51,7 +51,7 @@ export default function CoachingPage() {
         <EditableImage page="coaching" fieldKey="hero_image" variant="cover" duotone
           src={c.hero_image}
           alt={c.t_bureau_elegant_ambiance_coaching}
-          className="absolute inset-0 h-full w-full object-cover opacity-20"
+          className="absolute inset-0 h-full w-full object-cover opacity-40"
         />
         <div className="hh-hero-veil absolute inset-0 bg-gradient-to-b from-stone-900/60 via-stone-900/40 to-stone-900/70" />
         <div className="relative mx-auto max-w-3xl">

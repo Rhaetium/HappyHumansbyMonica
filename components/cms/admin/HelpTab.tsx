@@ -67,6 +67,12 @@ export default function HelpTab({ onGoto, tabLabel }: { onGoto: (tab: string) =>
             <p style={{ margin: 0, padding: '.6rem .8rem', background: '#faf9f7', border: '1px solid #eee', borderRadius: '.5rem', fontSize: '.82rem', color: '#444', lineHeight: 1.5 }}>{p.text}</p>
           </div>
         ))}
+        <div style={{ marginTop: '1rem', paddingTop: '.9rem', borderTop: '1px solid #eee' }}>
+          <p style={{ margin: '0 0 .6rem', fontSize: '.85rem', color: '#666', lineHeight: 1.5 }}>
+            Ce que l’admin ne permet pas encore (un nouveau type de bloc, une mise en page, un comportement) ? Remplissez le petit formulaire : la demande est notée, suivie et traitée.
+          </p>
+          <a href="https://github.com/Rhaetium/HappyHumansbyMonica/issues/new?template=demande-modification.yml" target="_blank" rel="noopener noreferrer" style={{ ...btn, textDecoration: 'none', display: 'inline-block', background: '#2d5f54', color: 'white' }}>📝 Faire une demande de modification</a>
+        </div>
       </div>
 
       <div style={card}>

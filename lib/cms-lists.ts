@@ -56,6 +56,8 @@ export type ListDef = {
   legacy?: {
     prefix: string
     count: number
+    /** Numéros sur N chiffres (2 → step_01_title) ; absent = sans zéro (program_1_label) */
+    pad?: number
     /** Ancien nom du champ selon la position (ex. program_3_format pour « durée ») */
     aliases?: Record<string, string[]>
     extras?: (index: number) => ListItem
@@ -180,6 +182,30 @@ export const LIST_DEFS: Record<string, ListDef> = {
     },
   },
 
+  happiness_pourqui: {
+    label: 'Ce programme est fait pour vous si…',
+    itemLabel: 'situation',
+    addLabel: 'Ajouter une situation',
+    titleKey: 'title',
+    fields: [
+      { key: 'title', label: 'Titre', type: 'text' },
+      { key: 'desc', label: 'Description', type: 'textarea' },
+    ],
+    legacy: { prefix: 'pourqui', count: 3 },
+  },
+
+  happiness_steps: {
+    label: 'Étapes du programme',
+    itemLabel: 'étape',
+    addLabel: 'Ajouter une étape',
+    titleKey: 'title',
+    fields: [
+      { key: 'title', label: 'Titre', type: 'text' },
+      { key: 'desc', label: 'Description', type: 'textarea' },
+    ],
+    legacy: { prefix: 'step', count: 12, pad: 2 },
+  },
+
   sparring_use_cases: {
     label: 'Situations qui appellent un sparring partner',
     itemLabel: 'situation',
@@ -232,15 +258,16 @@ const hasText = (def: ListDef, item: ListItem) => def.fields.some(f => (item[f.k
  */
 export function legacyItems(content: Record<string, string>, def: ListDef): ListItem[] {
   if (!def.legacy) return []
-  const { prefix, count, aliases = {}, extras } = def.legacy
+  const { prefix, count, pad = 0, aliases = {}, extras } = def.legacy
   const items: ListItem[] = []
   for (let i = 1; i <= count; i++) {
+    const num = String(i).padStart(pad, '0')
     const item: ListItem = {}
     for (const f of def.fields) {
       const names = [f.key, ...(aliases[f.key] ?? [])]
       let value = ''
       for (const name of names) {
-        const raw = content[`${prefix}_${i}_${name}`]
+        const raw = content[`${prefix}_${num}_${name}`]
         if (typeof raw === 'string' && raw.trim() !== '') {
           value = raw
           break

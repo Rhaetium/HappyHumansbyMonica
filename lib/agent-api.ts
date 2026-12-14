@@ -6,15 +6,23 @@
 //  • aucune clé, aucun réglage, aucun secret n'est accessible.
 // Logique pure (sans réseau ni base) : testée dans __tests__/lib/agent-api.test.ts.
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto'
+import { LIST_DEFS, clampItems, parseItems, serializeList } from '@/lib/cms-lists'
+import { PAGE_SECTIONS, parseLayout, serializeLayout } from '@/lib/cms-sections'
+import { safeHref } from '@/lib/safe-href'
 
 export const AGENT_TOKEN_PREFIX = 'hhag_'
 export const AGENT_TOKEN_KV_KEY = 'secret_agent_token_hash'
 export const AGENT_TOKEN_DATE_KV_KEY = 'agent_token_created_at'
 
-export const AGENT_LIMITS = { fieldsPerCall: 40, valueMax: 5000, imageMax: 600 } as const
+export const AGENT_LIMITS = { fieldsPerCall: 40, valueMax: 5000, imageMax: 600, listItems: 30, listValueMax: 20000 } as const
 
-/** Types de champs que l'agent a le droit de modifier. */
-export const AGENT_WRITABLE_TYPES = ['text', 'textarea', 'image', 'select'] as const
+/**
+ * Types de champs que l'agent a le droit de modifier. Les listes (FAQ, programmes, témoignages…) et la disposition
+ * des sections sont acceptées : elles sont validées contre le registre du CMS (`LIST_DEFS`, `PAGE_SECTIONS`), donc un
+ * agent ne peut ni inventer de champ ni masquer le bandeau d'ouverture ou l'appel à l'action final.
+ * Le texte riche (HTML) et les blocs libres restent réservés à l'admin.
+ */
+export const AGENT_WRITABLE_TYPES = ['text', 'textarea', 'image', 'select', 'list', 'sections'] as const
 
 export function generateAgentToken(): string {
   return AGENT_TOKEN_PREFIX + randomBytes(32).toString('base64url')
@@ -60,6 +68,62 @@ export type AgentWriteResult =
   | { ok: true; page: string; values: Record<string, string> }
   | { ok: false; errors: string[] }
 
+type StructuredResult = { ok: true; value: string } | { ok: false; errors: string[] }
+
+/** Accepte un JSON (texte) ou directement un tableau / objet, comme un client MCP peut l'envoyer. */
+function asJson(raw: unknown): unknown {
+  if (typeof raw !== 'string') return raw
+  const t = raw.trim()
+  if (t === '') return ''
+  try { return JSON.parse(t) } catch { return undefined }
+}
+
+/**
+ * Listes et disposition des sections : la valeur est relue puis réécrite par les mêmes fonctions que l'admin
+ * (`clampItems`/`serializeList`, `parseLayout`/`serializeLayout`). Seuls les champs déclarés sont conservés.
+ */
+function validateStructured(page: string, def: AgentField, raw: unknown): StructuredResult {
+  const key = def.key
+  const parsed = asJson(raw)
+  if (parsed === undefined) return { ok: false, errors: [`« ${key} » : JSON invalide.`] }
+  if (def.type === 'sections') {
+    const defs = PAGE_SECTIONS[page]
+    if (!defs) return { ok: false, errors: [`« ${key} » : cette page n'a pas de sections réordonnables.`] }
+    if (parsed === '') return { ok: true, value: '' } // retour à l'ordre d'origine
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return { ok: false, errors: [`« ${key} » : attendu { "order": [ids], "hidden": [ids] }.`] }
+    const known = new Set(defs.map(d => d.id))
+    const o = parsed as { order?: unknown; hidden?: unknown }
+    const ids = [...(Array.isArray(o.order) ? o.order : []), ...(Array.isArray(o.hidden) ? o.hidden : [])]
+    const unknown = ids.filter(id => typeof id !== 'string' || !known.has(id))
+    if (unknown.length) return { ok: false, errors: [`« ${key} » : section inconnue (${unknown.map(String).join(', ')}). Sections valides : ${[...known].join(', ')}.`] }
+    return { ok: true, value: serializeLayout(defs, parseLayout(JSON.stringify(parsed))) }
+  }
+  const listDef = LIST_DEFS[key]
+  if (!listDef) return { ok: false, errors: [`« ${key} » : liste inconnue.`] }
+  if (!Array.isArray(parsed)) return { ok: false, errors: [`« ${key} » : attendu un tableau d'éléments { ${listDef.fields.map(f => f.key).join(', ')} }.`] }
+  if (parsed.length > AGENT_LIMITS.listItems) return { ok: false, errors: [`« ${key} » : ${AGENT_LIMITS.listItems} éléments maximum.`] }
+  const items = parseItems(JSON.stringify(parsed)) ?? []
+  const allowedKeys = new Set(listDef.fields.map(f => f.key))
+  const strays = [...new Set(items.flatMap(i => Object.keys(i)).filter(k => !allowedKeys.has(k)))]
+  if (strays.length) return { ok: false, errors: [`« ${key} » : champ(s) inconnu(s) ${strays.join(', ')}. Champs valides : ${[...allowedKeys].join(', ')}.`] }
+  const clean = clampItems(items, listDef).map(item => {
+    const out: Record<string, string> = {}
+    for (const [k, v] of Object.entries(item)) out[k] = v.replace(CONTROL_CHARS, '').trim()
+    return out
+  })
+  const errors: string[] = []
+  clean.forEach((item, i) => listDef.fields.forEach(f => {
+    const v = item[f.key] ?? ''
+    if (v.length > AGENT_LIMITS.valueMax) errors.push(`« ${key} » élément ${i + 1}, « ${f.key} » : ${AGENT_LIMITS.valueMax} caractères maximum.`)
+    // Lien de bouton (« calendly », « /booking », https://…) : jamais d'adresse douteuse, même si la page filtre aussi à l'affichage.
+    if (f.noReplace && f.key.endsWith('href') && v !== '' && v !== 'calendly' && safeHref(v, '') !== v) errors.push(`« ${key} » élément ${i + 1}, « ${f.key} » : lien refusé (une page du site, #ancre, https://, mailto: ou tel:).`)
+    if (f.type === 'select' && f.options && v !== '' && !f.options.includes(v)) errors.push(`« ${key} » élément ${i + 1}, « ${f.key} » : valeur non proposée (${f.options.join(', ')}).`)
+  }))
+  const value = serializeList(clean)
+  if (value.length > AGENT_LIMITS.listValueMax) errors.push(`« ${key} » : liste trop longue.`)
+  return errors.length ? { ok: false, errors } : { ok: true, value }
+}
+
 /** Valide une demande { page, fields: { clé: valeur } } contre les champs que l'admin expose. */
 export function validateAgentWrite(config: AgentPagesConfig, body: unknown): AgentWriteResult {
   const b = (body && typeof body === 'object' ? body : {}) as Record<string, unknown>
@@ -77,6 +141,11 @@ export function validateAgentWrite(config: AgentPagesConfig, body: unknown): Age
   for (const [key, raw] of entries) {
     const def = allowed.find(f => f.key === key)
     if (!def) { errors.push(`Champ inconnu pour la page « ${page} » : « ${key} ».`); continue }
+    if (def.type === 'list' || def.type === 'sections') {
+      const r = validateStructured(page, def, raw)
+      if (r.ok) values[key] = r.value; else errors.push(...r.errors)
+      continue
+    }
     if (typeof raw !== 'string') { errors.push(`« ${key} » : une chaîne de texte est attendue.`); continue }
     const v = raw.replace(CONTROL_CHARS, '').trim()
     if (def.type === 'image') {

@@ -12,7 +12,8 @@ const config: AgentPagesConfig = {
       { key: 'hero_image', label: 'Photo', type: 'image' },
       { key: 'style', label: 'Style', type: 'select', options: ['a', 'b'] },
       { key: 'body', label: 'Texte riche', type: 'richtext' },
-      { key: 'blocs', label: 'Sections', type: 'sections' },
+      { key: 'sections_layout', label: 'Sections', type: 'sections' },
+      { key: 'coaching_programs', label: 'Programmes', type: 'list' },
     ],
   },
 }
@@ -40,8 +41,8 @@ describe('jeton agent', () => {
 })
 
 describe('champs modifiables par un agent', () => {
-  it('exclut le texte riche, les sections et les listes', () => {
-    expect(writableFields(config).coaching.map(f => f.key)).toEqual(['seo_title', 'hero_image', 'style'])
+  it('exclut le texte riche mais accepte les listes et la disposition des sections', () => {
+    expect(writableFields(config).coaching.map(f => f.key)).toEqual(['seo_title', 'hero_image', 'style', 'sections_layout', 'coaching_programs'])
   })
 })
 
@@ -102,5 +103,45 @@ describe('réglages proposés par un agent', () => {
       { secret_x: 'a' },
       { theme_preset: 'inconnu' },
     ]) expect(validateAgentSettings(catalog, { settings }, ['forest']).ok, JSON.stringify(settings)).toBe(false)
+  })
+})
+
+describe('listes et sections (Supabase reste la source de vérité)', () => {
+  const write = (fields: Record<string, unknown>) => validateAgentWrite(config, { page: 'coaching', fields })
+  it('relit une liste envoyée en tableau ou en JSON et ne garde que les champs déclarés', () => {
+    const items = [{ label: ' Séance découverte ', desc: 'Une heure pour faire connaissance' }]
+    const a = write({ coaching_programs: items })
+    const b = write({ coaching_programs: JSON.stringify(items) })
+    expect(a.ok && b.ok).toBe(true)
+    if (a.ok && b.ok) {
+      expect(a.values.coaching_programs).toBe(b.values.coaching_programs)
+      const saved = JSON.parse(a.values.coaching_programs)
+      expect(saved).toHaveLength(1)
+      expect(saved[0].label).toBe('Séance découverte')
+    }
+  })
+  it('refuse un champ inconnu, une liste inconnue, un JSON invalide et trop d\'éléments', () => {
+    expect(write({ coaching_programs: [{ label: 'a', script: '<script>' }] }).ok).toBe(false)
+    expect(write({ coaching_programs: '{pas du json' }).ok).toBe(false)
+    expect(write({ coaching_programs: { label: 'a' } }).ok).toBe(false)
+    expect(write({ coaching_programs: Array.from({ length: AGENT_LIMITS.listItems + 1 }, () => ({ label: 'a' })) }).ok).toBe(false)
+  })
+  it('refuse un lien de bouton dangereux et accepte les liens sûrs', () => {
+    const entreprises: AgentPagesConfig = { entreprises: { label: 'Entreprises', sections: [{ key: 'entreprises_pricing', label: 'Tarifs', type: 'list' }] } }
+    const tryHref = (href: string) => validateAgentWrite(entreprises, { page: 'entreprises', fields: { entreprises_pricing: [{ title: 'Pack', href }] } }).ok
+    expect(tryHref('javascript:alert(1)')).toBe(false)
+    expect(tryHref('//autre-site.com')).toBe(false)
+    expect(tryHref('/booking')).toBe(true)
+    expect(tryHref('https://exemple.fr/x')).toBe(true)
+    expect(tryHref('calendly')).toBe(true)
+  })
+  it('valide la disposition des sections : sections connues seulement, ordre d\'origine = valeur vide', () => {
+    expect(write({ sections_layout: { order: ['inconnue'], hidden: [] } }).ok).toBe(false)
+    expect(write({ sections_layout: { order: ['hero', 'cta'], hidden: [] } })).toMatchObject({ ok: true, values: { sections_layout: '' } })
+    expect(write({ sections_layout: '' })).toMatchObject({ ok: true, values: { sections_layout: '' } })
+  })
+  it('ne masque jamais le bandeau d\'ouverture ni l\'appel à l\'action final', () => {
+    const r = write({ sections_layout: { order: [], hidden: ['hero', 'cta'] } })
+    expect(r).toMatchObject({ ok: true, values: { sections_layout: '' } })
   })
 })

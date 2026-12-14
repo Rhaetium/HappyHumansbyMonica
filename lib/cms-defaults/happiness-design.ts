@@ -21,6 +21,9 @@ export const HAPPINESS_DESIGN_DEFAULTS: Record<string, string> = {
   pourqui_2_desc:  "Le boulot tourne, mais quelque chose sonne creux. Vous fonctionnez, mais vous n'habitez plus vraiment votre vie.",
   pourqui_3_title: 'Vous voulez reprendre les rênes',
   pourqui_3_desc:  "Pas juste 'aller mieux' — reprendre activement en main votre bonheur, vos relations, votre impact. Avec des outils concrets, pas du développement personnel vague.",
+  // Listes répétables (ajouter / retirer / réordonner) : vides = on lit les anciens champs pourqui_N_* et step_NN_* ci-dessous
+  happiness_pourqui: '',
+  happiness_steps: '',
   // Ordre des sections centrales (modifiable dans le CMS)
   // Program section
   program_badge:       'Le programme',

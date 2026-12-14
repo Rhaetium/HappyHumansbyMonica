@@ -29,3 +29,22 @@ describe('réglages à relire', () => {
     expect(items).toEqual([{ kind: 'setting', page: 'theme_accent', pageLabel: 'Look du site', key: 'theme_accent', label: 'Couleur accent', current: '#c9a96e', proposed: '#ff0000' }])
   })
 })
+
+describe('relecture des listes et des sections', () => {
+  const cfg: AgentPagesConfig = { coaching: { label: 'Coaching', sections: [{ key: 'coaching_programs', label: 'Programmes', type: 'list' }, { key: 'sections_layout', label: 'Sections', type: 'sections' }] } }
+  it('affiche une liste proposée en texte lisible plutôt qu\'en JSON', () => {
+    const items = buildReviewItems(cfg, [], [{ page: 'draft:coaching', block_key: 'coaching_programs', value: JSON.stringify([{ label: 'Séance découverte', desc: 'Faire connaissance' }]) }], { coaching: {} })
+    expect(items).toHaveLength(1)
+    expect(items[0].proposed).toContain('Programme 1 — Séance découverte')
+    expect(items[0].proposed).not.toContain('{')
+  })
+  it('ignore un brouillon de liste qui rend la même chose que l\'en ligne', () => {
+    const json = JSON.stringify([{ label: 'A', desc: 'b' }])
+    expect(buildReviewItems(cfg, [{ page: 'coaching', block_key: 'coaching_programs', value: json }], [{ page: 'draft:coaching', block_key: 'coaching_programs', value: json }], { coaching: {} })).toEqual([])
+  })
+  it('décrit l\'ordre des sections et celles qui sont masquées', () => {
+    const items = buildReviewItems(cfg, [], [{ page: 'draft:coaching', block_key: 'sections_layout', value: JSON.stringify({ order: [], hidden: ['temoignages'] }) }], { coaching: {} })
+    expect(items).toHaveLength(1)
+    expect(items[0].proposed).toContain('Masquées')
+  })
+})

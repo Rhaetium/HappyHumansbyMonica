@@ -85,9 +85,12 @@ export default function AgentApiPanel() {
 
   return (
     <div style={card}>
-      <h3 style={{ margin: '0 0 .35rem', fontSize: '1.05rem', color: '#2d5f54' }}>🤝 Searchable &amp; assistants IA : propositions de textes</h3>
-      <p style={{ margin: '0 0 1rem', fontSize: '.88rem', color: '#555', lineHeight: 1.5 }}>
-        L’outil propose des textes pour le SEO et les réponses des IA. Rien n’est publié sans votre accord : vous relisez ci-dessous, puis vous publiez ou vous rejetez.
+      <h3 style={{ margin: '0 0 .35rem', fontSize: '1.05rem', color: '#2d5f54' }}>🤝 Claude, Searchable &amp; assistants IA : propositions de modifications</h3>
+      <p style={{ margin: '0 0 .6rem', fontSize: '.88rem', color: '#555', lineHeight: 1.5 }}>
+        L’outil propose des textes, des listes (FAQ, programmes, témoignages…), l’ordre des sections et des réglages du site. Rien n’est publié sans votre accord : vous relisez ci-dessous, puis vous publiez ou vous rejetez.
+      </p>
+      <p style={{ margin: '0 0 1rem', fontSize: '.84rem', color: '#555', lineHeight: 1.5 }}>
+        <strong>Avec votre abonnement Claude (Pro), sans clé API :</strong> connectez Claude à ce site ci-dessous. Tout ce qu’il écrit va dans la base Supabase, qui reste la source de vérité du site : le code n’est jamais modifié pour un simple changement de texte.
       </p>
 
       <p style={{ margin: '0 0 .4rem', fontWeight: 700, fontSize: '.92rem' }}>1. Connecter l’outil</p>
@@ -99,6 +102,11 @@ export default function AgentApiPanel() {
           <p style={{ margin: '0 0 .5rem', fontSize: '.84rem', fontWeight: 600 }}>Copiez ces deux lignes dans l’outil maintenant : le jeton ne sera plus jamais affiché.</p>
           <CopyField label="Adresse du serveur (MCP)" value={`${origin}/api/agent/mcp`} />
           <CopyField label="Jeton (en-tête Authorization : Bearer …)" value={token} />
+          <CopyField
+            label="Claude Desktop (abonnement Pro) : à ajouter dans claude_desktop_config.json"
+            value={JSON.stringify({ mcpServers: { 'happy-humans': { command: 'npx', args: ['-y', 'mcp-remote', `${origin}/api/agent/mcp`, '--header', 'Authorization:${HH_AUTH}'], env: { HH_AUTH: `Bearer ${token}` } } } })}
+          />
+          <CopyField label="Claude Code (terminal) : une seule commande" value={`claude mcp add --transport http happy-humans ${origin}/api/agent/mcp --header "Authorization: Bearer ${token}"`} />
           <p style={{ margin: '.4rem 0 0', fontSize: '.78rem', color: '#555' }}>Ne le partagez pas par message. Vous pouvez couper la connexion à tout moment.</p>
         </div>
       )}

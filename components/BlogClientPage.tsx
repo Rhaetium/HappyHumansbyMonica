@@ -1,4 +1,4 @@
-﻿'use client'
+'use client'
 
 import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
@@ -63,7 +63,7 @@ export default function BlogClientPage({ posts }: Props) {
         <EditableImage page="blog" fieldKey="hero_image" variant="cover" duotone
           src={c.hero_image}
           alt={c.t_ecriture_et_reflexion}
-          className="absolute inset-0 h-full w-full object-cover opacity-25"
+          className="absolute inset-0 h-full w-full object-cover opacity-40"
         />
         <div className="hh-hero-veil absolute inset-0 bg-gradient-to-br from-stone-950/80 via-stone-900/75 to-[color:color-mix(in_srgb,var(--hh-accent)_24%,black)]" />
         <div className="relative mx-auto max-w-4xl text-center">

@@ -5,17 +5,17 @@ export const MCP_PROTOCOL_VERSION = '2025-03-26'
 export const MCP_TOOLS = [
   {
     name: 'list_pages',
-    description: 'Liste les champs de texte modifiables du site Happy Humans (clé, libellé, type) avec la valeur en ligne (published), le brouillon en attente (draft) et le texte par défaut (default). Le texte affiché est published, sinon default.',
+    description: 'Liste les champs modifiables du site Happy Humans (clé, libellé, type) avec la valeur en ligne (published), le brouillon en attente (draft) et le texte par défaut (default). Le texte affiché est published, sinon default. Les champs de type « list » (FAQ, programmes, témoignages…) et « sections » (ordre et masquage des sections) donnent leur forme attendue (itemFields / sections) et leur contenu actuel (current / currentOrder). La base Supabase est la source de vérité : c\'est ici qu\'on modifie le contenu, jamais dans le code.',
     inputSchema: { type: 'object', properties: { page: { type: 'string', description: 'Limiter à une page, ex. coaching, home, a-propos' } } },
   },
   {
     name: 'update_draft',
-    description: 'Propose des textes pour une page : écrit dans le BROUILLON (rien n’est publié ; Monica relit puis publie dans l’admin). Champs : texte, image (https ou chemin du site) ou choix, pas de HTML libre.',
+    description: 'Propose des modifications pour une page : écrit dans le BROUILLON (rien n’est publié ; Monica relit puis publie dans l’admin). Champs : texte, image (https ou chemin du site), choix, liste (tableau JSON complet, voir itemFields) ou disposition des sections (voir sections). Pas de HTML libre.',
     inputSchema: {
       type: 'object', required: ['page', 'fields'],
       properties: {
         page: { type: 'string', description: 'Ex. coaching' },
-        fields: { type: 'object', additionalProperties: { type: 'string' }, description: 'Clé du champ → nouveau texte, ex. { "seo_title": "…" }' },
+        fields: { type: 'object', additionalProperties: { type: ['string', 'array', 'object'] }, description: 'Clé du champ → nouvelle valeur. Texte : { "seo_title": "…" }. Liste : { "faq_questions": [{ "q": "…", "a": "…" }] }. Sections : { "sections_layout": { "order": ["…"], "hidden": ["…"] } }' },
       },
     },
   },
@@ -57,7 +57,7 @@ export async function handleMcp(msg: JsonRpcRequest, h: Handlers): Promise<McpOu
         protocolVersion: MCP_PROTOCOL_VERSION,
         capabilities: { tools: {} },
         serverInfo: { name: 'happy-humans-cms', version: '1.0.0' },
-        instructions: 'Propose des textes SEO/GEO dans le brouillon du CMS Happy Humans. Rien n’est publié sans validation de Monica.',
+        instructions: 'Tu modifies le CMS Happy Humans, dont la base Supabase est la source de vérité du contenu : textes, listes, ordre des sections et réglages se changent ici, jamais dans le code du site. Tout est écrit dans le brouillon ; rien n’est publié sans validation de Monica. Commence par list_pages pour voir la valeur actuelle avant de proposer un changement.',
       })
     case 'ping':
       return reply({})
