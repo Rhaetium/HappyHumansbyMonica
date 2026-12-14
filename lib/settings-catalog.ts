@@ -1,5 +1,6 @@
 // Catalogue des réglages du site (clé, libellé, groupe, type, valeur par défaut) : source unique pour l'admin
 // (/api/cms/settings) et pour l'API agent / MCP (/api/agent/settings).
+import { DEFAULT_SEARCHABLE_TOKEN } from './searchable-analytics'
 import { DEFAULT_CONTACT_EMAIL } from '@/lib/site-contact'
 import { CALENDLY_BASE_DEFAULT, CALENDLY_EVENT_PLACEHOLDER } from '@/lib/calendly-config';
 import { EMAIL_SUBJECT_DEFAULTS, EMAIL_SUBJECT_SETTING } from '@/lib/email-subjects';
@@ -98,6 +99,7 @@ export const SETTINGS_CATALOG = [
   // Mesure d'audience : identifiants modifiables ici ; vide = valeur actuelle (Vercel, sinon identifiants d'origine du code)
   { key: 'gtm_id', label: 'Google Tag Manager — identifiant du conteneur (GTM-XXXXXXX)', group_name: 'analytics', type: 'text', value: '', placeholder: 'GTM-XXXXXXX' },
   { key: 'ga_id',  label: 'Google Analytics 4 — identifiant de mesure (G-XXXXXXXXXX)',   group_name: 'analytics', type: 'text', value: '', placeholder: 'G-XXXXXXXXXX' },
+  { key: 'searchable_site_token', label: 'Searchable Analytics — jeton du site (pst_…) : visiteurs humains et trafic venant des IA, sans cookie', group_name: 'analytics', type: 'text', value: DEFAULT_SEARCHABLE_TOKEN, placeholder: 'pst_…' },
   // Geo / business
   { key: 'geo_business_name',    label: 'Nom entreprise (schema.org)',  group_name: 'geo', type: 'text',     value: 'Happy Humans — Monica Schneider' },
   { key: 'geo_person_name',      label: 'Nom de la personne (schema.org)', group_name: 'geo', type: 'text',  value: DEFAULT_PERSON_NAME },
