@@ -43,6 +43,7 @@ export const FONT_CHOICES: FontChoice[] = [
   { id: 'merriweather', label: 'Merriweather (serif de lecture, très lisible)', stack: "'Merriweather', Georgia, serif", google: 'Merriweather:ital,wght@0,300;0,400;0,700;1,400' },
   { id: 'source-serif', label: 'Source Serif 4 (serif sobre, éditorial)', stack: "'Source Serif 4', Georgia, serif", google: 'Source+Serif+4:ital,wght@0,400;0,500;0,600;0,700;1,400' },
   { id: 'fraunces', label: 'Fraunces (serif doux et expressif)', stack: "'Fraunces', Georgia, serif", google: 'Fraunces:ital,wght@0,400;0,500;0,600;0,700;1,400' },
+  { id: 'figtree', label: 'Figtree (sans-serif chaleureuse, très lisible)', stack: "'Figtree', system-ui, sans-serif", google: 'Figtree:wght@400;500;600;700' },
   { id: 'work-sans', label: 'Work Sans (sans-serif neutre)', stack: "'Work Sans', system-ui, sans-serif", google: 'Work+Sans:wght@300;400;500;600;700' },
   { id: 'open-sans', label: 'Open Sans (sans-serif classique, très lisible)', stack: "'Open Sans', system-ui, sans-serif", google: 'Open+Sans:wght@300;400;500;600;700' },
   { id: 'raleway', label: 'Raleway (élégante, fine)', stack: "'Raleway', system-ui, sans-serif", google: 'Raleway:wght@300;400;500;600;700' },
@@ -117,6 +118,18 @@ export const THEMES: Record<string, ThemeTokens> = {
     font: "'Cormorant Garamond', 'Playfair Display', serif",
     fontHeading: "'Cormorant Garamond', 'Playfair Display', serif",
     fontBody: "'Inter', system-ui, sans-serif",
+    pack: 'cactus-nuit',
+  },
+  // ── Direction artistique des pages « 7 outils » et « Happiness Design » (déc. 2026) :
+  // navy, bleu royal, fuchsia, fond crème ; Fraunces pour les titres, Figtree pour le texte.
+  elan: {
+    label: 'Élan (navy & fuchsia)',
+    primary: '#12214a', dark: '#0b1530', light: '#2740c4',
+    accent: '#c01b62', accentLight: '#ffd6e6',
+    bg: '#fbf6ee', bgCard: '#ffffff', text: '#1d2540',
+    font: "'Fraunces', Georgia, serif",
+    fontHeading: "'Fraunces', Georgia, serif",
+    fontBody: "'Figtree', system-ui, sans-serif",
     pack: 'cactus-nuit',
   },
   // ── Tirés de « prez for SFL v4.1 » (titres verts, fond blanc cassé, rose des fleurs, noir) ──
