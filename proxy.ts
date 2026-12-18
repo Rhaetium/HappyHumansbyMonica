@@ -3,6 +3,8 @@ import { isAiCrawler, sendCrawlerLog } from '@/lib/ai-crawler-log'
 import { isCrossSiteWrite } from '@/lib/csrf'
 import { resolveRedirect } from '@/lib/redirects'
 import { getRedirects } from '@/lib/redirects-store'
+import { vitrineRedirect } from '@/lib/vitrine'
+import { getVitrine } from '@/lib/vitrine-store'
 
 function getSecret(): string {
   return (
@@ -68,6 +70,13 @@ export async function proxy(req: NextRequest, event: NextFetchEvent) {
   if ((req.method === 'GET' || req.method === 'HEAD') && !req.nextUrl.pathname.includes('.')) {
     const to = resolveRedirect(await getRedirects(), req.nextUrl.pathname, req.nextUrl.search)
     if (to) return NextResponse.redirect(/^https:\/\//i.test(to) ? to : new URL(to, req.url), 301)
+
+    // Mode vitrine (admin → Paramètres → Mode vitrine) : les pages non gardées renvoient TEMPORAIREMENT (307) vers
+    // l'accueil, rien n'est supprimé. Monica connectée à l'admin (session d'édition valide) voit toujours tout.
+    const vitrineTo = vitrineRedirect(req.nextUrl.pathname, await getVitrine())
+    if (vitrineTo && !(await isValidEditSession(req.cookies.get('hh_cms_edit')?.value, getSecret()))) {
+      return NextResponse.redirect(new URL(vitrineTo, req.url), 307)
+    }
   }
 
   const res = NextResponse.next()

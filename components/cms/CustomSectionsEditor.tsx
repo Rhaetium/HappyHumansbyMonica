@@ -264,6 +264,72 @@ export default function CustomSectionsEditor({ value, onChange, hint }: { value:
                   </select>
                 </div>
               )}
+              {b.type === 'ouverture' && (
+                <>
+                  {T('Sur-titre (petit texte au-dessus du titre)', b.badge, v => set(b.id, { badge: v }))}
+                  {T('Titre principal', b.title, v => set(b.id, { title: v }))}
+                  {TA('Texte sous le titre', b.text, v => set(b.id, { text: v }))}
+                  {T("Image (URL — via la médiathèque ou collée)", b.image, v => set(b.id, { image: v }), '/images/landing/cactus-cerveau-fleuri.webp')}
+                  {ALT(b.id, "Texte alternatif de l'image", b.imageAlt, b.image, b.title, v => set(b.id, { imageAlt: v }))}
+                  <div style={{ marginBottom: '.5rem' }}>
+                    <label style={{ ...lbl, fontSize: '.78rem' }}>Forme de l&apos;image</label>
+                    <select value={b.imageShape} onChange={e => set(b.id, { imageShape: e.target.value as 'rond' | 'libre' })} style={{ ...inp, padding: '.5rem .7rem', fontSize: '.85rem' }}>
+                      <option value="libre">Illustration détourée, à droite</option>
+                      <option value="rond">Portrait rond, à gauche</option>
+                    </select>
+                  </div>
+                  {T('Bouton principal (libellé, vide = sans bouton)', b.button, v => set(b.id, { button: v }))}
+                  {T('Bouton principal (lien)', b.href, v => set(b.id, { href: v }), '/contact')}
+                  {T('Second bouton (libellé, vide = sans bouton)', b.button2, v => set(b.id, { button2: v }))}
+                  {T('Second bouton (lien)', b.href2, v => set(b.id, { href2: v }), '#programme')}
+                  {T('Petite note sous les boutons', b.note, v => set(b.id, { note: v }))}
+                </>
+              )}
+              {b.type === 'bandeau' && (
+                <>
+                  {T('Sur-titre', b.badge, v => set(b.id, { badge: v }))}
+                  {TA('Grande phrase (en italique)', b.quote, v => set(b.id, { quote: v }))}
+                  {TA('Texte sous la phrase (vide = sans texte)', b.text, v => set(b.id, { text: v }))}
+                </>
+              )}
+              {b.type === 'etapes' && (
+                <>
+                  {T('Sur-titre', b.badge, v => set(b.id, { badge: v }))}
+                  {T('Titre (vide = sans titre)', b.title, v => set(b.id, { title: v }))}
+                  {TA('Introduction (vide = sans introduction)', b.intro, v => set(b.id, { intro: v }))}
+                  {TA('Étapes (une par ligne : « titre | texte »)', b.text, v => set(b.id, { text: v }))}
+                  <p style={{ fontSize: '.74rem', color: '#7a7a7a', margin: 0, lineHeight: 1.4 }}>Une ligne qui commence par « # » ouvre une phase : « # Phase 1 · Faire le point ». Les étapes sont numérotées automatiquement.</p>
+                </>
+              )}
+              {b.type === 'frise' && (
+                <>
+                  {T('Sur-titre', b.badge, v => set(b.id, { badge: v }))}
+                  {T('Titre (vide = sans titre)', b.title, v => set(b.id, { title: v }))}
+                  {TA('Texte au-dessus de la frise (vide = sans texte)', b.intro, v => set(b.id, { intro: v }))}
+                  {TA('Étapes de la frise (une par ligne : « date | texte »)', b.text, v => set(b.id, { text: v }))}
+                </>
+              )}
+              {b.type === 'offre' && (
+                <>
+                  {T('Sur-titre', b.badge, v => set(b.id, { badge: v }))}
+                  {T('Titre', b.title, v => set(b.id, { title: v }))}
+                  {TA('Ce qui est inclus (un point par ligne)', b.text, v => set(b.id, { text: v }))}
+                  {T('Prix (vide = sans encadré de prix)', b.price, v => set(b.id, { price: v }), '1 440 €')}
+                  {T('Précision sous le prix', b.priceNote, v => set(b.id, { priceNote: v }))}
+                  {T('Bouton (libellé, vide = sans bouton)', b.button, v => set(b.id, { button: v }))}
+                  {T('Bouton (lien)', b.href, v => set(b.id, { href: v }), '/contact')}
+                  {T("Image (URL, vide = sans image)", b.image, v => set(b.id, { image: v }), '/images/landing/cactus-cadeau.webp')}
+                  {ALT(b.id, "Texte alternatif de l'image", b.imageAlt, b.image, b.title, v => set(b.id, { imageAlt: v }))}
+                </>
+              )}
+              {b.type === 'liens' && (
+                <>
+                  {T('Sur-titre', b.badge, v => set(b.id, { badge: v }))}
+                  {T('Titre (vide = sans titre)', b.title, v => set(b.id, { title: v }))}
+                  {TA('Cartes (une par ligne : « sur-titre | titre | texte | /lien »)', b.text, v => set(b.id, { text: v }))}
+                  <p style={{ fontSize: '.74rem', color: '#7a7a7a', margin: 0, lineHeight: 1.4 }}>Exemple : « Particuliers | Happiness Design | 12 séances pour reprendre les rênes | /p/happiness-design ». Une carte sans lien n&apos;est pas affichée.</p>
+                </>
+              )}
               <details style={{ marginTop: '.6rem', borderTop: '1px dashed #e0dbd5', paddingTop: '.5rem' }}>
                 <summary style={{ cursor: 'pointer', fontSize: '.78rem', fontWeight: 600, color: '#2d5f54' }}>
                   ⚙️ Réglages avancés{b.style ? ' (personnalisés)' : ''}

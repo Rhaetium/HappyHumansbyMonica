@@ -5,6 +5,7 @@
 
 import { makeId, type CustomBlock } from './custom-sections'
 import { blankPage, type CustomPage } from './custom-pages'
+import { LANDING_TEMPLATES } from './page-templates-landing'
 
 type BlockDraft = CustomBlock extends infer B ? (B extends { id: string } ? Omit<B, 'id'> : never) : never
 
@@ -103,6 +104,8 @@ export const PAGE_TEMPLATES: PageTemplate[] = [
       CTA_CONTACT,
     ],
   },
+  // Pages « landing » validées par Monica (style Élan) : voir lib/page-templates-landing.ts
+  ...LANDING_TEMPLATES,
 ]
 
 export function templateById(id: string): PageTemplate | undefined {

@@ -132,3 +132,42 @@ export function parseTestimonialLines(text: string | undefined): { quote: string
     return { quote: cols[0], author: cols[1] ?? '' }
   }).filter(t => t.quote)
 }
+
+// ── Blocs « landing » ──
+
+/**
+ * Étapes : une ligne « Titre | Texte » par étape, numérotées dans l'ordre. Une ligne qui commence par « # » ouvre une
+ * phase (« # Phase 1 · Faire le point ») : elle s'affiche comme un sur-titre et ne compte pas comme étape.
+ */
+export type StepGroup = { heading: string; steps: { n: number; title: string; text: string }[] }
+export function parseStepLines(text: string | undefined): StepGroup[] {
+  const groups: StepGroup[] = []
+  let n = 0
+  for (const raw of (text ?? '').split('\n')) {
+    const line = raw.trim()
+    if (!line) continue
+    if (line.startsWith('#')) { groups.push({ heading: line.replace(/^#+/, '').trim(), steps: [] }); continue }
+    const cols = splitColumns(line, 2)
+    if (!cols[0]) continue
+    if (groups.length === 0) groups.push({ heading: '', steps: [] })
+    n += 1
+    groups[groups.length - 1].steps.push({ n, title: cols[0], text: cols[1] ?? '' })
+  }
+  return groups.filter(g => g.steps.length > 0)
+}
+
+/** Frise : une ligne « Date | Texte » par étape du parcours. */
+export function parseTimelineLines(text: string | undefined): { when: string; text: string }[] {
+  return (text ?? '').split('\n').map(l => l.trim()).filter(Boolean).map(line => {
+    const cols = splitColumns(line, 2)
+    return { when: cols[0], text: cols[1] ?? '' }
+  }).filter(t => t.when)
+}
+
+/** Cartes-liens : une ligne « Sur-titre | Titre | Texte | /lien ». Sans lien valide, la carte n'est pas affichée. */
+export function parseLinkCardLines(text: string | undefined): { kicker: string; title: string; text: string; href: string }[] {
+  return (text ?? '').split('\n').map(l => l.trim()).filter(Boolean).map(line => {
+    const cols = splitColumns(line, 4)
+    return { kicker: cols[0] ?? '', title: cols[1] ?? '', text: cols[2] ?? '', href: (cols[3] ?? '').trim() }
+  }).filter(c => c.title && /^(\/|https:\/\/|mailto:)/.test(c.href))
+}

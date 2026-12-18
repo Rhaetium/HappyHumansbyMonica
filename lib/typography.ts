@@ -47,6 +47,11 @@ export const TYPO_TEMPLATES: TypoTemplate[] = [
     settings: { fontHeading: 'dm-sans', fontBody: 'dm-sans', size: 'confort', weight: '400', lineHeight: '1.65', headingWeight: '600', caps: 'soft' },
   },
   {
+    id: 'elan', label: 'Élan',
+    description: 'Fraunces pour les titres, Figtree pour le texte : les polices des pages « 7 outils » et « Happiness Design ». À associer au thème Élan.',
+    settings: { fontHeading: 'fraunces', fontBody: 'figtree', size: 'confort', weight: '400', lineHeight: '1.65', headingWeight: '700', caps: 'soft' },
+  },
+  {
     id: 'classique', label: 'Classique (ancien style)',
     description: 'Cormorant en capitales fines et Inter léger : le style d’origine du site, plus fin et plus dense.',
     settings: { fontHeading: 'cormorant', fontBody: 'inter', size: 'normal', weight: '300', lineHeight: '1.5', headingWeight: '400', caps: 'keep' },
