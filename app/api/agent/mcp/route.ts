@@ -3,6 +3,7 @@ import { handleMcp, type JsonRpcRequest } from '@/lib/agent-mcp'
 import { listAgentSettings, writeAgentSettings } from '@/lib/agent-settings-service'
 import { listAgentPages, writeAgentDraft } from '@/lib/agent-service'
 import { agentDb, requireAgentAuth } from '@/lib/agent-auth'
+import { createCustomPageForAgent, listCustomPagesForAgent } from '@/lib/agent-pages'
 import { VercelAdminError, getProjectStatus, loadVercelConfig, redeployProduction } from '@/lib/vercel-admin'
 
 export const dynamic = 'force-dynamic'
@@ -46,6 +47,14 @@ export async function POST(req: NextRequest) {
     updateSettings: async args => {
       const r = await writeAgentSettings(db, args)
       return r.ok ? { ok: true, text: JSON.stringify(r.value) } : { ok: false, text: [r.error, ...(r.details ?? [])].join(' — ') }
+    },
+    listCustomPages: async () => {
+      const r = await listCustomPagesForAgent(db)
+      return r.ok ? { ok: true, text: JSON.stringify(r.value) } : { ok: false, text: r.error }
+    },
+    createCustomPage: async args => {
+      const r = await createCustomPageForAgent(db, args)
+      return r.ok ? { ok: true, text: JSON.stringify(r.value) } : { ok: false, text: r.error }
     },
     hostingStatus: () => hosting(getProjectStatus),
     redeploySite: () => hosting(async cfg => ({ ...(await redeployProduction(cfg)), message: 'Redéploiement lancé (même code, aucun nouveau contenu). Comptez 1 à 2 minutes.' })),

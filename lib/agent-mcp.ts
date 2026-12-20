@@ -42,6 +42,26 @@ export const MCP_TOOLS = [
     description: 'Relance le dernier déploiement de production, avec le même code : aucun nouveau contenu n\u2019est publié. À utiliser seulement après hosting_status, quand le site est cassé ou n\u2019a pas pris une mise à jour. Le dossier racine et les autres réglages se changent dans l\u2019admin (Connexions → Hébergement), pas ici.',
     inputSchema: { type: 'object', properties: {} },
   },
+  {
+    name: 'list_custom_pages',
+    description: 'Liste les pages libres du site (adresse /p/…) : titre, adresse, en ligne ou hors ligne. Une page hors ligne n\u2019est visible que dans l\u2019admin.',
+    inputSchema: { type: 'object', properties: {} },
+  },
+  {
+    name: 'create_custom_page',
+    description: 'Crée une nouvelle page libre HORS LIGNE (jamais publiée par Claude : Monica la relit puis la met en ligne dans l\u2019admin, Pages libres). Une fois en ligne elle entre automatiquement dans le sitemap et llms.txt ; hors ligne, elle n\u2019y figure pas. Ne reprendre que des faits déjà publiés sur le site, jamais de prix, chiffre ou témoignage inventé.',
+    inputSchema: {
+      type: 'object', required: ['title'],
+      properties: {
+        title: { type: 'string', description: 'Titre de la page (120 caractères au plus)' },
+        slug: { type: 'string', description: 'Adresse facultative : minuscules, chiffres, tirets. Sinon déduite du titre.' },
+        intro: { type: 'string', description: 'Accroche (600 caractères au plus)' },
+        seoTitle: { type: 'string', description: 'Titre pour Google (70 caractères au plus)' },
+        seoDescription: { type: 'string', description: 'Description pour Google (170 caractères au plus)' },
+        blocks: { type: 'array', items: { type: 'object' }, description: 'Blocs de contenu facultatifs (30 au plus), même forme que dans l\u2019admin.' },
+      },
+    },
+  },
 ] as const
 
 export type JsonRpcRequest = { jsonrpc?: string; id?: string | number | null; method?: string; params?: Record<string, unknown> }
@@ -54,6 +74,8 @@ type Handlers = {
   updateSettings: (args: unknown) => Promise<{ ok: boolean; text: string }>
   hostingStatus: () => Promise<{ ok: boolean; text: string }>
   redeploySite: () => Promise<{ ok: boolean; text: string }>
+  listCustomPages: () => Promise<{ ok: boolean; text: string }>
+  createCustomPage: (args: unknown) => Promise<{ ok: boolean; text: string }>
 }
 
 export async function handleMcp(msg: JsonRpcRequest, h: Handlers): Promise<McpOutcome> {
@@ -93,6 +115,10 @@ export async function handleMcp(msg: JsonRpcRequest, h: Handlers): Promise<McpOu
       }
       if (name === 'hosting_status' || name === 'redeploy_site') {
         const r = name === 'hosting_status' ? await h.hostingStatus() : await h.redeploySite()
+        return reply({ content: [{ type: 'text', text: r.text }], isError: !r.ok })
+      }
+      if (name === 'list_custom_pages' || name === 'create_custom_page') {
+        const r = name === 'list_custom_pages' ? await h.listCustomPages() : await h.createCustomPage(args)
         return reply({ content: [{ type: 'text', text: r.text }], isError: !r.ok })
       }
       return fail(-32602, 'Outil inconnu')
