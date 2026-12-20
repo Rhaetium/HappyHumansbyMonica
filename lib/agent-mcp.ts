@@ -63,6 +63,28 @@ export const MCP_TOOLS = [
     },
   },
   {
+    name: 'list_articles',
+    description: 'Liste les articles du blog (titre, adresse, catégorie, en ligne ou brouillon). Utile avant d\u2019en proposer un pour ne pas répéter un sujet.',
+    inputSchema: { type: 'object', properties: {} },
+  },
+  {
+    name: 'create_article',
+    description: 'Crée un article de blog en BROUILLON (jamais publié par Claude : Monica le relit, ajoute la photo puis le met en ligne dans l\u2019admin, Articles). Contenu en HTML simple (p, h2, h3, ul, li, a, strong, em) ; suivre le gabarit « une question, un article » : titre = la question, réponse courte au début, trois intertitres, section « Questions fréquentes ». Ne reprendre que des faits déjà publiés, jamais de prix, chiffre ou témoignage inventé ; les compléments à vérifier restent entre [crochets].',
+    inputSchema: {
+      type: 'object', required: ['title', 'content'],
+      properties: {
+        title: { type: 'string', description: 'Titre (120 caractères au plus), idéalement la question à laquelle l\u2019article répond' },
+        content: { type: 'string', description: 'Corps de l\u2019article en HTML simple' },
+        slug: { type: 'string', description: 'Adresse facultative : minuscules, chiffres, tirets. Sinon déduite du titre.' },
+        excerpt: { type: 'string', description: 'Résumé (300 caractères au plus)' },
+        category: { type: 'string', description: 'Catégorie facultative' },
+        tags: { type: 'array', items: { type: 'string' }, description: 'Mots-clés (8 au plus)' },
+        seoTitle: { type: 'string', description: 'Titre pour Google (70 caractères au plus)' },
+        seoDescription: { type: 'string', description: 'Description pour Google (170 caractères au plus)' },
+      },
+    },
+  },
+  {
     name: 'site_kpis',
     description: 'Lecture seule : indicateurs du site — Supabase (articles publiés/brouillons, messages et demandes de réservation, pages en brouillon à relire, dernière modification) et Vercel (derniers déploiements, échecs, durée de construction). Aucun contenu de message, aucune clé. Utile pour un point rapide avant de proposer des modifications.',
     inputSchema: { type: 'object', properties: {} },
@@ -86,6 +108,8 @@ type Handlers = {
   redeploySite: () => Promise<{ ok: boolean; text: string }>
   listCustomPages: () => Promise<{ ok: boolean; text: string }>
   createCustomPage: (args: unknown) => Promise<{ ok: boolean; text: string }>
+  listArticles: () => Promise<{ ok: boolean; text: string }>
+  createArticle: (args: unknown) => Promise<{ ok: boolean; text: string }>
   siteKpis: () => Promise<{ ok: boolean; text: string }>
   searchConsoleStats: (days?: number) => Promise<{ ok: boolean; text: string }>
 }
@@ -131,6 +155,10 @@ export async function handleMcp(msg: JsonRpcRequest, h: Handlers): Promise<McpOu
       }
       if (name === 'list_custom_pages' || name === 'create_custom_page') {
         const r = name === 'list_custom_pages' ? await h.listCustomPages() : await h.createCustomPage(args)
+        return reply({ content: [{ type: 'text', text: r.text }], isError: !r.ok })
+      }
+      if (name === 'list_articles' || name === 'create_article') {
+        const r = name === 'list_articles' ? await h.listArticles() : await h.createArticle(args)
         return reply({ content: [{ type: 'text', text: r.text }], isError: !r.ok })
       }
       if (name === 'site_kpis') {

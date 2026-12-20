@@ -12,6 +12,8 @@ const handlers = () => ({
   redeploySite: vi.fn(async () => ({ ok: false, text: 'non branché' })),
   listCustomPages: vi.fn(async () => ({ ok: true, text: '{"pages":[]}' })),
   createCustomPage: vi.fn(async () => ({ ok: true, text: '{}' })),
+  listArticles: vi.fn(async () => ({ ok: true, text: '{}' })),
+  createArticle: vi.fn(async () => ({ ok: true, text: '{}' })),
 })
 
 describe('serveur MCP', () => {

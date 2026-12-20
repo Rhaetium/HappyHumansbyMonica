@@ -4,6 +4,7 @@ import { listAgentSettings, writeAgentSettings } from '@/lib/agent-settings-serv
 import { listAgentPages, writeAgentDraft } from '@/lib/agent-service'
 import { agentDb, requireAgentAuth } from '@/lib/agent-auth'
 import { createCustomPageForAgent, listCustomPagesForAgent } from '@/lib/agent-pages'
+import { createArticleForAgent, listArticlesForAgent } from '@/lib/agent-articles'
 import { loadConnectionEnv } from '@/lib/connections'
 import { SearchConsoleApiError, fetchSearchConsoleStats, loadGscCredentials } from '@/lib/search-console-api'
 import { SEARCH_CONSOLE_PROPERTY_DEFAULT } from '@/lib/search-console'
@@ -59,6 +60,14 @@ export async function POST(req: NextRequest) {
     },
     createCustomPage: async args => {
       const r = await createCustomPageForAgent(db, args)
+      return r.ok ? { ok: true, text: JSON.stringify(r.value) } : { ok: false, text: r.error }
+    },
+    listArticles: async () => {
+      const r = await listArticlesForAgent(db)
+      return r.ok ? { ok: true, text: JSON.stringify(r.value) } : { ok: false, text: r.error }
+    },
+    createArticle: async args => {
+      const r = await createArticleForAgent(db, args)
       return r.ok ? { ok: true, text: JSON.stringify(r.value) } : { ok: false, text: r.error }
     },
     siteKpis: async () => {
