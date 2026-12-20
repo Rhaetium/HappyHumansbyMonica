@@ -63,6 +63,23 @@ export const MCP_TOOLS = [
     },
   },
   {
+    name: 'get_custom_page',
+    description: 'Lit une page libre en entier (titre, accroche, SEO, tous les blocs) à partir de son adresse « slug », pour la relire avant de proposer une modification.',
+    inputSchema: { type: 'object', required: ['slug'], properties: { slug: { type: 'string', description: 'Adresse de la page, telle que list_custom_pages la donne' } } },
+  },
+  {
+    name: 'update_custom_page',
+    description: 'Modifie une page libre HORS LIGNE (titre, accroche, SEO, blocs : seuls les champs donnés changent ; « blocks » remplace la liste entière, donc partir de get_custom_page). Refusé si la page est EN LIGNE : Claude ne change jamais ce que voient les visiteurs, Monica la passe d\u2019abord hors ligne dans l\u2019admin. La page reste hors ligne ; Monica la relit et la met en ligne. Aucun prix, chiffre ou témoignage inventé.',
+    inputSchema: {
+      type: 'object', required: ['slug'],
+      properties: {
+        slug: { type: 'string', description: 'Adresse de la page à modifier (elle ne change pas)' },
+        title: { type: 'string' }, intro: { type: 'string' }, seoTitle: { type: 'string' }, seoDescription: { type: 'string' },
+        blocks: { type: 'array', items: { type: 'object' }, description: 'Liste complète des blocs (30 au plus)' },
+      },
+    },
+  },
+  {
     name: 'list_articles',
     description: 'Liste les articles du blog (titre, adresse, catégorie, en ligne ou brouillon). Utile avant d\u2019en proposer un pour ne pas répéter un sujet.',
     inputSchema: { type: 'object', properties: {} },
@@ -108,6 +125,8 @@ type Handlers = {
   redeploySite: () => Promise<{ ok: boolean; text: string }>
   listCustomPages: () => Promise<{ ok: boolean; text: string }>
   createCustomPage: (args: unknown) => Promise<{ ok: boolean; text: string }>
+  getCustomPage: (args: unknown) => Promise<{ ok: boolean; text: string }>
+  updateCustomPage: (args: unknown) => Promise<{ ok: boolean; text: string }>
   listArticles: () => Promise<{ ok: boolean; text: string }>
   createArticle: (args: unknown) => Promise<{ ok: boolean; text: string }>
   siteKpis: () => Promise<{ ok: boolean; text: string }>
@@ -155,6 +174,10 @@ export async function handleMcp(msg: JsonRpcRequest, h: Handlers): Promise<McpOu
       }
       if (name === 'list_custom_pages' || name === 'create_custom_page') {
         const r = name === 'list_custom_pages' ? await h.listCustomPages() : await h.createCustomPage(args)
+        return reply({ content: [{ type: 'text', text: r.text }], isError: !r.ok })
+      }
+      if (name === 'get_custom_page' || name === 'update_custom_page') {
+        const r = name === 'get_custom_page' ? await h.getCustomPage(args) : await h.updateCustomPage(args)
         return reply({ content: [{ type: 'text', text: r.text }], isError: !r.ok })
       }
       if (name === 'list_articles' || name === 'create_article') {
