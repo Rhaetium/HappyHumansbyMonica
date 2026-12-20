@@ -65,7 +65,8 @@ export default function AgentApiPanel() {
   }
   const decide = async (list: ReviewItem[], action: 'publish' | 'discard') => {
     setBusy(action); setMsg('')
-    const texts = list.filter(i => i.kind !== 'setting')
+    const texts = list.filter(i => i.kind !== 'setting' && i.kind !== 'structure')
+    const structures = list.filter(i => i.kind === 'structure')
     const settings = list.filter(i => i.kind === 'setting')
     const byPage = new Map<string, string[]>()
     texts.forEach(i => byPage.set(i.page, [...(byPage.get(i.page) ?? []), i.key]))
@@ -76,6 +77,10 @@ export default function AgentApiPanel() {
     }
     if (settings.length) {
       const res = await fetch('/api/cms/agent-settings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action, keys: settings.map(i => i.key) }) }).catch(() => null)
+      if (!res?.ok) return fail()
+    }
+    if (structures.length) {
+      const res = await fetch('/api/cms/agent-structure', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action, targets: structures.map(i => i.key) }) }).catch(() => null)
       if (!res?.ok) return fail()
     }
     setBusy(''); void load()

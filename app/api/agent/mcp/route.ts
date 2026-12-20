@@ -5,6 +5,7 @@ import { listAgentPages, writeAgentDraft } from '@/lib/agent-service'
 import { agentDb, requireAgentAuth } from '@/lib/agent-auth'
 import { createCustomPageForAgent, getCustomPageForAgent, listCustomPagesForAgent, updateCustomPageForAgent } from '@/lib/agent-pages'
 import { createArticleForAgent, listArticlesForAgent } from '@/lib/agent-articles'
+import { getStructuresForAgent, proposeStructure } from '@/lib/agent-structure'
 import { loadConnectionEnv } from '@/lib/connections'
 import { SearchConsoleApiError, fetchSearchConsoleStats, loadGscCredentials } from '@/lib/search-console-api'
 import { SEARCH_CONSOLE_PROPERTY_DEFAULT } from '@/lib/search-console'
@@ -68,6 +69,18 @@ export async function POST(req: NextRequest) {
     },
     updateCustomPage: async args => {
       const r = await updateCustomPageForAgent(db, args)
+      return r.ok ? { ok: true, text: JSON.stringify(r.value) } : { ok: false, text: r.error }
+    },
+    getMenuRedirects: async () => {
+      const r = await getStructuresForAgent(db)
+      return r.ok ? { ok: true, text: JSON.stringify(r.value) } : { ok: false, text: r.error }
+    },
+    proposeMenu: async items => {
+      const r = await proposeStructure(db, 'menu', items)
+      return r.ok ? { ok: true, text: JSON.stringify(r.value) } : { ok: false, text: r.error }
+    },
+    proposeRedirects: async rules => {
+      const r = await proposeStructure(db, 'redirects', rules)
       return r.ok ? { ok: true, text: JSON.stringify(r.value) } : { ok: false, text: r.error }
     },
     listArticles: async () => {
