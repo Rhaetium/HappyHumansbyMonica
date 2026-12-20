@@ -28,10 +28,57 @@ const TOOLS = [
   { cmd: 'separator' },
   { cmd: 'blockquote',          icon: '\u275D', title: 'Citation' },
   { cmd: 'separator' },
+  { cmd: 'justifyLeft',         icon: '\u2B05', title: 'Aligner \u00e0 gauche' },
+  { cmd: 'justifyCenter',       icon: '\u2194', title: 'Centrer' },
+  { cmd: 'justifyRight',        icon: '\u27A1', title: 'Aligner \u00e0 droite' },
+  { cmd: 'separator' },
+  { cmd: 'highlight',           icon: '\u270E', title: 'Surligner le texte' },
+  { cmd: 'color',               icon: 'A',   title: 'Couleur du texte', style: { color: '#2d5f54' } },
+  { cmd: 'separator' },
+  { cmd: 'table',               icon: '\u25A4', title: 'Ins\u00e9rer un tableau' },
+  { cmd: 'hr',                  icon: '\u2014', title: 'Ligne de s\u00e9paration' },
+  { cmd: 'button',              icon: '\u25AD', title: 'Bouton (lien mis en avant)' },
+  { cmd: 'separator' },
   { cmd: 'carousel',            icon: '\u25A6', title: 'Carrousel photo' },
   { cmd: 'separator' },
   { cmd: 'removeFormat',        icon: '\u2715', title: 'Effacer format' },
+  { cmd: 'separator' },
+  { cmd: 'undo',                icon: '\u21B6', title: 'Annuler' },
+  { cmd: 'redo',                icon: '\u21B7', title: 'R\u00e9tablir' },
+  { cmd: 'source',              icon: '</>', title: 'Voir / modifier le HTML' },
 ] as const;
+
+/** Couleurs proposées : celles de la charte du site, jamais de couleur libre. */
+export const EDITOR_COLORS = ['#2d5f54', '#01696f', '#b45309', '#9f1239', '#444444'];
+export const EDITOR_HIGHLIGHT = '#fde9c9';
+
+/** Adresse acceptée pour un lien ou un bouton : http(s), mailto, tel, ou chemin interne. */
+export function safeEditorHref(raw: string): string {
+  const v = (raw || '').trim();
+  if (!v) return '';
+  if (/^(https?:\/\/|mailto:|tel:|\/|#)/i.test(v)) return v;
+  if (/^[a-z][a-z0-9+.-]*:/i.test(v)) return '';
+  return `https://${v}`;
+}
+
+export function buildTableHtml(rows = 3, cols = 3): string {
+  const r = Math.min(Math.max(rows, 1), 12);
+  const c = Math.min(Math.max(cols, 1), 6);
+  const head = `<tr>${'<th>Titre</th>'.repeat(c)}</tr>`;
+  const body = `<tr>${'<td>Texte</td>'.repeat(c)}</tr>`.repeat(Math.max(r - 1, 0));
+  return `<table><thead>${head}</thead><tbody>${body}</tbody></table><p><br></p>`;
+}
+
+function escapeAttr(v: string): string {
+  return v.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+}
+
+export function buildButtonHtml(label: string, href: string): string {
+  const safe = safeEditorHref(href);
+  if (!safe) return '';
+  const text = (label || 'En savoir plus').replace(/[<>&]/g, '');
+  return `<p style="text-align:center"><a href="${escapeAttr(safe)}" style="display:inline-block;padding:.7rem 1.6rem;border-radius:999px;background:#2d5f54;color:#fff;text-decoration:none;font-weight:600">${text}</a></p>`;
+}
 
 export default function RichEditor({
   value,
@@ -43,11 +90,20 @@ export default function RichEditor({
   const lastHtml = useRef(value);
   const savedRangeRef = useRef<Range | null>(null);
   const [showCarouselBuilder, setShowCarouselBuilder] = useState(false);
+  const [panel, setPanel] = useState<null | 'link' | 'button' | 'color'>(null);
+  const [linkUrl, setLinkUrl] = useState('');
+  const [linkLabel, setLinkLabel] = useState('');
+  const [sourceMode, setSourceMode] = useState(false);
+  const [words, setWords] = useState(0);
 
   useEffect(() => {
     if (editorRef.current && editorRef.current.innerHTML !== value) {
       editorRef.current.innerHTML = value || '';
       lastHtml.current = value || '';
+    }
+    if (editorRef.current) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setWords((editorRef.current.textContent || '').trim().split(/\s+/).filter(Boolean).length);
     }
   }, [value]);
 
@@ -89,8 +145,29 @@ export default function RichEditor({
     } else if (cmd === 'blockquote') {
       document.execCommand('formatBlock', false, 'blockquote');
     } else if (cmd === 'createLink') {
-      const url = prompt('URL du lien :');
-      if (url) document.execCommand('createLink', false, url);
+      setLinkUrl('');
+      setPanel('link');
+      return;
+    } else if (cmd === 'button') {
+      setLinkUrl('');
+      setLinkLabel(window.getSelection()?.toString() || '');
+      setPanel('button');
+      return;
+    } else if (cmd === 'color') {
+      setPanel(panel === 'color' ? null : 'color');
+      return;
+    } else if (cmd === 'highlight') {
+      document.execCommand('styleWithCSS', false, 'true');
+      document.execCommand('hiliteColor', false, EDITOR_HIGHLIGHT);
+      document.execCommand('styleWithCSS', false, 'false');
+    } else if (cmd === 'table') {
+      insertHtml(buildTableHtml());
+      return;
+    } else if (cmd === 'hr') {
+      document.execCommand('insertHorizontalRule', false);
+    } else if (cmd === 'source') {
+      setSourceMode(m => !m);
+      return;
     } else if (cmd === 'carousel') {
       setShowCarouselBuilder(true);
       return;
@@ -107,6 +184,33 @@ export default function RichEditor({
       lastHtml.current = html;
       onChange(html);
     }
+    setWords((editorRef.current.textContent || '').trim().split(/\s+/).filter(Boolean).length);
+  };
+
+  const applyColor = (color: string) => {
+    editorRef.current?.focus();
+    restoreSelection();
+    document.execCommand('styleWithCSS', false, 'true');
+    document.execCommand('foreColor', false, color);
+    document.execCommand('styleWithCSS', false, 'false');
+    setPanel(null);
+    emitChange();
+  };
+
+  const applyLink = () => {
+    const href = safeEditorHref(linkUrl);
+    setPanel(null);
+    if (!href) return;
+    editorRef.current?.focus();
+    restoreSelection();
+    document.execCommand('createLink', false, href);
+    emitChange();
+  };
+
+  const applyButton = () => {
+    const html = buildButtonHtml(linkLabel, linkUrl);
+    setPanel(null);
+    if (html) insertHtml(html);
   };
 
   const insertHtml = (html: string) => {
@@ -199,8 +303,41 @@ export default function RichEditor({
         </label>
       </div>
 
+      {panel === 'color' && (
+        <div style={{ display: 'flex', gap: '.4rem', padding: '.5rem .75rem', background: '#fff', borderBottom: '1px solid #e8e3dc' }}>
+          {EDITOR_COLORS.map(c => (
+            <button key={c} type="button" title={c} aria-label={`Couleur ${c}`}
+              onMouseDown={e => { e.preventDefault(); applyColor(c); }}
+              style={{ width: 24, height: 24, borderRadius: '50%', border: '1px solid #ccc', background: c, cursor: 'pointer' }} />
+          ))}
+        </div>
+      )}
+      {(panel === 'link' || panel === 'button') && (
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '.5rem', padding: '.5rem .75rem', background: '#fff', borderBottom: '1px solid #e8e3dc', alignItems: 'center' }}>
+          {panel === 'button' && (
+            <input value={linkLabel} onChange={e => setLinkLabel(e.target.value)} placeholder="Texte du bouton"
+              style={{ padding: '.35rem .6rem', border: '1px solid #d8d2c8', borderRadius: '.4rem', fontSize: '.88rem' }} />
+          )}
+          <input value={linkUrl} onChange={e => setLinkUrl(e.target.value)} autoFocus placeholder="Adresse : https://… ou /contact"
+            onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); panel === 'link' ? applyLink() : applyButton(); } }}
+            style={{ flex: 1, minWidth: 200, padding: '.35rem .6rem', border: '1px solid #d8d2c8', borderRadius: '.4rem', fontSize: '.88rem' }} />
+          <button type="button" onClick={panel === 'link' ? applyLink : applyButton}
+            style={{ padding: '.35rem .9rem', border: 'none', borderRadius: '.4rem', background: '#2d5f54', color: '#fff', cursor: 'pointer', fontSize: '.85rem' }}>Valider</button>
+          <button type="button" onClick={() => setPanel(null)}
+            style={{ padding: '.35rem .7rem', border: '1px solid #d8d2c8', borderRadius: '.4rem', background: '#fff', cursor: 'pointer', fontSize: '.85rem' }}>Annuler</button>
+        </div>
+      )}
+      {sourceMode && (
+        <textarea
+          value={value}
+          onChange={e => onChange(e.target.value)}
+          aria-label="HTML de l'article"
+          style={{ width: '100%', minHeight: 320, padding: '1rem', border: 'none', outline: 'none', fontFamily: 'monospace', fontSize: '.85rem', boxSizing: 'border-box' }}
+        />
+      )}
       <div
         ref={editorRef}
+        hidden={sourceMode}
         contentEditable
         suppressContentEditableWarning
         onInput={emitChange}
@@ -215,7 +352,15 @@ export default function RichEditor({
         }}
       />
 
+      <div style={{ padding: '.3rem .9rem', fontSize: '.75rem', color: '#8a8378', background: '#fff', borderTop: '1px solid #e8e3dc' }}>
+        {words} mot{words > 1 ? 's' : ''}
+      </div>
+
       <style>{`
+        [contenteditable] table { border-collapse: collapse; width: 100%; margin: 1rem 0; }
+        [contenteditable] th, [contenteditable] td { border: 1px solid #d8d2c8; padding: .45rem .6rem; text-align: left; }
+        [contenteditable] th { background: #f3efe8; }
+        [contenteditable] hr { border: none; border-top: 1px solid #d8d2c8; margin: 1.5rem 0; }
         [contenteditable]:empty:before { content: attr(data-placeholder); color: #bbb; pointer-events: none; }
         [contenteditable] h2 { font-size: 1.4rem; font-weight: 700; margin: 1.2em 0 .5em; color: #2d5f54; }
         [contenteditable] h3 { font-size: 1.15rem; font-weight: 700; margin: 1em 0 .4em; color: #444; }
