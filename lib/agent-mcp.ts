@@ -32,6 +32,16 @@ export const MCP_TOOLS = [
       properties: { settings: { type: 'object', additionalProperties: { type: 'string' }, description: 'Clé du réglage → valeur, ex. { "theme_accent": "#c9a96e", "ui_button": "rounded" }' } },
     },
   },
+  {
+    name: 'hosting_status',
+    description: 'Lecture seule : état de l\u2019hébergement du site (Vercel) — projet, dossier racine, branche de production, état du dernier déploiement. À utiliser quand une page du site répond « 404 » ou ne se met pas à jour. Demande que le jeton Vercel soit enregistré dans Connexions → Hébergement.',
+    inputSchema: { type: 'object', properties: {} },
+  },
+  {
+    name: 'redeploy_site',
+    description: 'Relance le dernier déploiement de production, avec le même code : aucun nouveau contenu n\u2019est publié. À utiliser seulement après hosting_status, quand le site est cassé ou n\u2019a pas pris une mise à jour. Le dossier racine et les autres réglages se changent dans l\u2019admin (Connexions → Hébergement), pas ici.',
+    inputSchema: { type: 'object', properties: {} },
+  },
 ] as const
 
 export type JsonRpcRequest = { jsonrpc?: string; id?: string | number | null; method?: string; params?: Record<string, unknown> }
@@ -42,6 +52,8 @@ type Handlers = {
   updateDraft: (args: unknown) => Promise<{ ok: boolean; text: string }>
   listSettings: () => Promise<{ ok: boolean; text: string }>
   updateSettings: (args: unknown) => Promise<{ ok: boolean; text: string }>
+  hostingStatus: () => Promise<{ ok: boolean; text: string }>
+  redeploySite: () => Promise<{ ok: boolean; text: string }>
 }
 
 export async function handleMcp(msg: JsonRpcRequest, h: Handlers): Promise<McpOutcome> {
@@ -77,6 +89,10 @@ export async function handleMcp(msg: JsonRpcRequest, h: Handlers): Promise<McpOu
       }
       if (name === 'list_settings' || name === 'update_settings') {
         const r = name === 'list_settings' ? await h.listSettings() : await h.updateSettings(args)
+        return reply({ content: [{ type: 'text', text: r.text }], isError: !r.ok })
+      }
+      if (name === 'hosting_status' || name === 'redeploy_site') {
+        const r = name === 'hosting_status' ? await h.hostingStatus() : await h.redeploySite()
         return reply({ content: [{ type: 'text', text: r.text }], isError: !r.ok })
       }
       return fail(-32602, 'Outil inconnu')

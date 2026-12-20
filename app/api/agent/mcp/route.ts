@@ -3,8 +3,20 @@ import { handleMcp, type JsonRpcRequest } from '@/lib/agent-mcp'
 import { listAgentSettings, writeAgentSettings } from '@/lib/agent-settings-service'
 import { listAgentPages, writeAgentDraft } from '@/lib/agent-service'
 import { agentDb, requireAgentAuth } from '@/lib/agent-auth'
+import { VercelAdminError, getProjectStatus, loadVercelConfig, redeployProduction } from '@/lib/vercel-admin'
 
 export const dynamic = 'force-dynamic'
+
+const HOSTING_NOT_SET = 'L’hébergement n’est pas branché : Monica doit d’abord enregistrer le jeton et le projet Vercel dans Connexions → Hébergement.'
+async function hosting<T>(run: (cfg: NonNullable<Awaited<ReturnType<typeof loadVercelConfig>>>) => Promise<T>) {
+  const cfg = await loadVercelConfig()
+  if (!cfg) return { ok: false as const, text: HOSTING_NOT_SET }
+  try {
+    return { ok: true as const, text: JSON.stringify(await run(cfg)) }
+  } catch (e) {
+    return { ok: false as const, text: e instanceof VercelAdminError ? e.message : 'Action impossible.' }
+  }
+}
 
 /** Serveur MCP (HTTP) : « https://<site>/api/agent/mcp » avec l'en-tête Authorization: Bearer hhag_… (jeton créé dans Connexions). */
 export async function POST(req: NextRequest) {
@@ -35,6 +47,8 @@ export async function POST(req: NextRequest) {
       const r = await writeAgentSettings(db, args)
       return r.ok ? { ok: true, text: JSON.stringify(r.value) } : { ok: false, text: [r.error, ...(r.details ?? [])].join(' — ') }
     },
+    hostingStatus: () => hosting(getProjectStatus),
+    redeploySite: () => hosting(async cfg => ({ ...(await redeployProduction(cfg)), message: 'Redéploiement lancé (même code, aucun nouveau contenu). Comptez 1 à 2 minutes.' })),
   })
   return out.body === undefined ? new NextResponse(null, { status: out.status }) : NextResponse.json(out.body, { status: out.status })
 }

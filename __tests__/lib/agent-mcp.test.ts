@@ -8,6 +8,8 @@ const handlers = () => ({
   updateDraft: vi.fn(async () => ({ ok: false, text: 'Demande refusée — Champ inconnu' })),
   listSettings: vi.fn(async () => ({ ok: true, text: '{}' })),
   updateSettings: vi.fn(async () => ({ ok: true, text: '{}' })),
+  hostingStatus: vi.fn(async () => ({ ok: true, text: '{"rootDirectory":"vitrine"}' })),
+  redeploySite: vi.fn(async () => ({ ok: false, text: 'non branché' })),
 })
 
 describe('serveur MCP', () => {
@@ -29,6 +31,16 @@ describe('serveur MCP', () => {
     expect((ok.body as { result: { isError: boolean } }).result.isError).toBe(false)
     const bad = await handleMcp({ jsonrpc: '2.0', id: 5, method: 'tools/call', params: { name: 'update_draft', arguments: { page: 'x', fields: {} } } }, h)
     expect((bad.body as { result: { isError: boolean } }).result.isError).toBe(true)
+  })
+  it('expose l\u2019état et le redéploiement de l\u2019hébergement', async () => {
+    const h = handlers()
+    expect(MCP_TOOLS.map(t => t.name)).toEqual(expect.arrayContaining(['hosting_status', 'redeploy_site']))
+    const st = await handleMcp({ jsonrpc: '2.0', id: 9, method: 'tools/call', params: { name: 'hosting_status' } }, h)
+    expect(h.hostingStatus).toHaveBeenCalled()
+    expect((st.body as { result: { isError: boolean } }).result.isError).toBe(false)
+    const rd = await handleMcp({ jsonrpc: '2.0', id: 10, method: 'tools/call', params: { name: 'redeploy_site' } }, h)
+    expect(h.redeploySite).toHaveBeenCalled()
+    expect((rd.body as { result: { isError: boolean } }).result.isError).toBe(true)
   })
   it('refuse un outil, une méthode ou une requête inconnus', async () => {
     const h = handlers()
