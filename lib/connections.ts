@@ -5,7 +5,7 @@ import { createClient } from '@supabase/supabase-js'
 import { getKvSettings } from '@/lib/cms-settings-server'
 import { decryptSecret, encryptSecret, secretBoxSecret } from '@/lib/secret-box'
 
-export type ConnectionId = 'email' | 'instagram' | 'unsplash' | 'vercel'
+export type ConnectionId = 'email' | 'instagram' | 'unsplash'
 
 export type ConnectionField = {
   /** Nom de la variable d'environnement correspondante (celle de Vercel). */
@@ -76,24 +76,6 @@ export const CONNECTIONS: ConnectionInfo[] = [
     help: { url: 'https://unsplash.com/oauth/applications', label: 'Créer une clé (Unsplash)' },
     fields: [
       { env: 'NEXT_PUBLIC_UNSPLASH_ACCESS_KEY', label: 'Clé d’accès Unsplash', secret: true, optional: true, placeholder: 'Access Key', check: token(20, 120) },
-    ],
-  },
-  {
-    id: 'vercel',
-    label: 'Hébergement (Vercel)',
-    emoji: '🚀',
-    note: 'Facultatif. Permet de vérifier depuis l’admin que le site est bien branché sur le bon dossier, et de le redéployer si une page répond « 404 ». Le jeton se crée dans Vercel (Account Settings → Tokens, avec l’équipe du site comme portée). Il est chiffré et ne revient jamais ici.',
-    help: { url: 'https://vercel.com/account/tokens', label: 'Créer un jeton (Vercel)' },
-    fields: [
-      { env: 'VERCEL_API_TOKEN', label: 'Jeton Vercel', secret: true, optional: true, placeholder: 'vcp_…', check: token(20, 300) },
-      {
-        env: 'VERCEL_TARGET_PROJECT', label: 'Projet Vercel du site (nom ou identifiant)', secret: false, optional: true, placeholder: 'happyhumansbymonica-vitrine',
-        check: v => (/^[A-Za-z0-9._-]{1,100}$/.test(v) ? null : 'Lettres, chiffres, point, tiret ou souligné (100 au plus).'),
-      },
-      {
-        env: 'VERCEL_API_TEAM_ID', label: 'Identifiant de l’équipe (facultatif)', secret: false, optional: true, placeholder: 'team_…',
-        check: v => (/^team_[A-Za-z0-9]{10,60}$/.test(v) ? null : 'Un identifiant d’équipe commence par « team_ ».'),
-      },
     ],
   },
 ]
