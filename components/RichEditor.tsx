@@ -102,7 +102,6 @@ export default function RichEditor({
       lastHtml.current = value || '';
     }
     if (editorRef.current) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
       setWords((editorRef.current.textContent || '').trim().split(/\s+/).filter(Boolean).length);
     }
   }, [value]);
