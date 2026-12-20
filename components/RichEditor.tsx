@@ -102,7 +102,7 @@ export default function RichEditor({
       lastHtml.current = value || '';
     }
     if (editorRef.current) {
-      setWords((editorRef.current.textContent || '').trim().split(/\s+/).filter(Boolean).length);
+      setWords((editorRef.current.innerText || '').trim().split(/\s+/).filter(Boolean).length);
     }
   }, [value]);
 
@@ -183,7 +183,7 @@ export default function RichEditor({
       lastHtml.current = html;
       onChange(html);
     }
-    setWords((editorRef.current.textContent || '').trim().split(/\s+/).filter(Boolean).length);
+    setWords((editorRef.current.innerText || '').trim().split(/\s+/).filter(Boolean).length);
   };
 
   const applyColor = (color: string) => {
