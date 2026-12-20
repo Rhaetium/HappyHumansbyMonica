@@ -3,7 +3,7 @@
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://happyhumans.fr/</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-20</lastmod>
     <image:image><image:loc>https://happyhumans.fr/images/cactus-cerveau-fleuri.webp</image:loc></image:image>
     <image:image><image:loc>https://happyhumans.fr/images/cactus-cadeau.webp</image:loc></image:image>
     <image:image><image:loc>https://happyhumans.fr/images/cactus-force.webp</image:loc></image:image>
@@ -32,12 +32,12 @@
   </url>
   <url>
     <loc>https://happyhumans.fr/contact</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-20</lastmod>
     <image:image><image:loc>https://happyhumans.fr/images/monica-portrait.jpg</image:loc></image:image>
     <image:image><image:loc>https://happyhumans.fr/images/cactus-cadeau.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://happyhumans.fr/mentions-legales</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-20</lastmod>
   </url>
 </urlset>
