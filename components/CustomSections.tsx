@@ -2,6 +2,7 @@ import type React from 'react';
 import Link from 'next/link';
 import { parseCardLines, parseTestimonialLines, videoEmbedUrl, wrapperClasses } from '@/lib/block-options';
 import { parseBlocks, parseListLines, parseStatLines, validFaqItems, type CustomBlock } from '@/lib/custom-sections';
+import { sanitizeHtml } from '@/lib/sanitize-html';
 import { faqPageSchema, safeJsonLd } from '@/lib/json-ld';
 
 /**
@@ -46,6 +47,19 @@ function renderBlock(b: CustomBlock): React.ReactElement | null {
             {b.badge && <p className="mb-2 text-xs font-bold uppercase tracking-[0.22em] text-amber-800">{b.badge}</p>}
             {b.title && <h2 className="mb-4 text-2xl font-serif font-light text-stone-900 md:text-3xl">{b.title}</h2>}
             <p className="whitespace-pre-line text-base leading-relaxed text-stone-600">{b.text}</p>
+          </div>
+        </section>
+      );
+    case 'riche':
+      return (
+        <section className="bg-white px-6 py-14 md:px-10 md:py-20">
+          <div className="mx-auto max-w-3xl">
+            {b.badge && <p className="mb-2 text-xs font-bold uppercase tracking-[0.22em] text-amber-800">{b.badge}</p>}
+            {b.title && <h2 className="mb-4 text-2xl font-serif font-light text-stone-900 md:text-3xl">{b.title}</h2>}
+            <div
+              className="prose prose-lg max-w-none prose-p:text-stone-600 prose-headings:font-serif prose-headings:font-light prose-a:text-[color:var(--hh-primary)]"
+              dangerouslySetInnerHTML={{ __html: sanitizeHtml(b.html) }}
+            />
           </div>
         </section>
       );

@@ -42,6 +42,18 @@ describe('nouveaux blocs', () => {
   })
 })
 
+describe('bloc « texte mis en forme »', () => {
+  it('affiche le HTML nettoyé : tableau gardé, script retiré', () => {
+    const html = render([{ id: 'r', type: 'riche', html: '<table><tr><td>A</td></tr></table><script>alert(1)</script><p>Bonjour</p>' }])
+    expect(html).toContain('<table>')
+    expect(html).toContain('Bonjour')
+    expect(html).not.toContain('<script')
+  })
+  it('un bloc vide ne casse pas la page', () => {
+    expect(render([{ id: 'r', type: 'riche', html: '' }])).toContain('<section')
+  })
+})
+
 describe('réglages avancés', () => {
   const base = { id: 'x', type: 'texte', text: 'Bonjour', align: 'left' }
 
