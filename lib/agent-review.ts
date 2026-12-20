@@ -6,7 +6,7 @@ import { PAGE_SECTIONS, resolveSections } from '@/lib/cms-sections'
 
 export type ReviewItem = {
   /** 'text' : texte d'une page (brouillon) ; 'setting' : réglage du site (look, logos, visibilité…) en attente */
-  kind?: 'text' | 'setting'
+  kind?: 'text' | 'setting' | 'structure'
   page: string
   pageLabel: string
   key: string

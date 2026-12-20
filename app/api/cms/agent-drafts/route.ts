@@ -8,6 +8,7 @@ import { SETTINGS_CATALOG } from '@/lib/settings-catalog'
 import { agentDb } from '@/lib/agent-auth'
 import { DEFAULTS_BY_PAGE } from '@/lib/cms-defaults/by-page'
 import { draftPage } from '@/lib/cms-drafts'
+import { buildStructureReviewItems, readStructures } from '@/lib/agent-structure'
 
 export const dynamic = 'force-dynamic'
 
@@ -29,5 +30,6 @@ export async function GET(req: NextRequest) {
   // valeur actuelle = enregistrée, sinon valeur par défaut du catalogue
   const withDefaults = { ...Object.fromEntries(defs.map(d => [d.key, d.value])), ...kv }
   items.push(...buildSettingReviewItems(defs, withDefaults, PENDING_SETTING_PREFIX))
+  items.push(...buildStructureReviewItems((await readStructures(db)) ?? []))
   return NextResponse.json({ items }, { headers: { 'Cache-Control': 'no-store' } })
 }

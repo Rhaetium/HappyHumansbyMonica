@@ -14,6 +14,9 @@ const handlers = () => ({
   createCustomPage: vi.fn(async () => ({ ok: true, text: '{}' })),
   getCustomPage: vi.fn(async () => ({ ok: true, text: '{}' })),
   updateCustomPage: vi.fn(async () => ({ ok: true, text: '{}' })),
+  getMenuRedirects: vi.fn(async () => ({ ok: true, text: '{}' })),
+  proposeMenu: vi.fn(async () => ({ ok: true, text: '{}' })),
+  proposeRedirects: vi.fn(async () => ({ ok: true, text: '{}' })),
   listArticles: vi.fn(async () => ({ ok: true, text: '{}' })),
   createArticle: vi.fn(async () => ({ ok: true, text: '{}' })),
 })

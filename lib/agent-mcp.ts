@@ -80,6 +80,27 @@ export const MCP_TOOLS = [
     },
   },
   {
+    name: 'get_menu_redirects',
+    description: 'Lit le menu du site (liens, sous-menus, masqués) et les redirections 301 actuels, ainsi que les propositions déjà en attente de relecture. À appeler avant propose_menu ou propose_redirects pour partir de l\u2019existant.',
+    inputSchema: { type: 'object', properties: {} },
+  },
+  {
+    name: 'propose_menu',
+    description: 'Propose un nouveau menu du site, en BROUILLON : rien ne change tant que Monica n\u2019a pas cliqué sur « Publier » (admin, propositions à relire, avant / après en texte clair). La liste COMPLÈTE remplace l\u2019actuelle : partir de get_menu_redirects. 12 liens au plus ; un lien a « label » et « href » (/page ou https://…), ou « dropdownItems » (sous-liens) à la place de href ; « visible » false le masque ; « isCta » true en fait le bouton. Pas de HTML, adresses filtrées.',
+    inputSchema: {
+      type: 'object', required: ['items'],
+      properties: { items: { type: 'array', items: { type: 'object' }, description: 'Les liens du menu, dans l\u2019ordre voulu' } },
+    },
+  },
+  {
+    name: 'propose_redirects',
+    description: 'Propose la liste des redirections 301 (ancienne adresse → nouvelle), en BROUILLON : rien ne change tant que Monica n\u2019a pas cliqué sur « Publier ». La liste COMPLÈTE remplace l\u2019actuelle : partir de get_menu_redirects. Mêmes contrôles que l\u2019admin : pas de boucle, pas d\u2019adresse réservée, pas de redirection de l\u2019accueil.',
+    inputSchema: {
+      type: 'object', required: ['rules'],
+      properties: { rules: { type: 'array', items: { type: 'object', properties: { from: { type: 'string' }, to: { type: 'string' } }, required: ['from', 'to'] }, description: 'Les redirections { from: "/ancienne", to: "/nouvelle" }' } },
+    },
+  },
+  {
     name: 'list_articles',
     description: 'Liste les articles du blog (titre, adresse, catégorie, en ligne ou brouillon). Utile avant d\u2019en proposer un pour ne pas répéter un sujet.',
     inputSchema: { type: 'object', properties: {} },
@@ -127,6 +148,9 @@ type Handlers = {
   createCustomPage: (args: unknown) => Promise<{ ok: boolean; text: string }>
   getCustomPage: (args: unknown) => Promise<{ ok: boolean; text: string }>
   updateCustomPage: (args: unknown) => Promise<{ ok: boolean; text: string }>
+  getMenuRedirects: () => Promise<{ ok: boolean; text: string }>
+  proposeMenu: (items: unknown) => Promise<{ ok: boolean; text: string }>
+  proposeRedirects: (rules: unknown) => Promise<{ ok: boolean; text: string }>
   listArticles: () => Promise<{ ok: boolean; text: string }>
   createArticle: (args: unknown) => Promise<{ ok: boolean; text: string }>
   siteKpis: () => Promise<{ ok: boolean; text: string }>
@@ -178,6 +202,11 @@ export async function handleMcp(msg: JsonRpcRequest, h: Handlers): Promise<McpOu
       }
       if (name === 'get_custom_page' || name === 'update_custom_page') {
         const r = name === 'get_custom_page' ? await h.getCustomPage(args) : await h.updateCustomPage(args)
+        return reply({ content: [{ type: 'text', text: r.text }], isError: !r.ok })
+      }
+      if (name === 'get_menu_redirects' || name === 'propose_menu' || name === 'propose_redirects') {
+        const a = (args ?? {}) as Record<string, unknown>
+        const r = name === 'get_menu_redirects' ? await h.getMenuRedirects() : name === 'propose_menu' ? await h.proposeMenu(a.items) : await h.proposeRedirects(a.rules)
         return reply({ content: [{ type: 'text', text: r.text }], isError: !r.ok })
       }
       if (name === 'list_articles' || name === 'create_article') {
