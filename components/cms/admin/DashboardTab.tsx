@@ -3,6 +3,7 @@
 import { unreadVisitorCount, unreadAlertCount } from '@/lib/cms-messages';
 import { healthNeedsAttention, healthProblemCount } from '@/lib/cms-health';
 import { fmt } from '@/components/cms/admin/helpers';
+import KpiCard from '@/components/cms/admin/KpiCard';
 import PrioritiesCard from '@/components/cms/admin/PrioritiesCard';
 import type { SeoIssue } from '@/lib/seo-audit';
 import type { Article, ContactMessage } from '@/components/cms/admin/types';
@@ -33,6 +34,8 @@ export default function DashboardTab({ healthChecks, articles, setMessageFilter,
           {new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
         </p>
       </div>
+
+      <KpiCard />
 
       {/* Santé du site — ce qui empêche le site de rendre service, en haut de page */}
       {healthChecks && healthNeedsAttention(healthChecks).length > 0 && (

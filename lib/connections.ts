@@ -5,7 +5,7 @@ import { createClient } from '@supabase/supabase-js'
 import { getKvSettings } from '@/lib/cms-settings-server'
 import { decryptSecret, encryptSecret, secretBoxSecret } from '@/lib/secret-box'
 
-export type ConnectionId = 'email' | 'instagram' | 'unsplash' | 'vercel'
+export type ConnectionId = 'email' | 'instagram' | 'unsplash' | 'vercel' | 'google'
 
 export type ConnectionField = {
   /** Nom de la variable d'environnement correspondante (celle de Vercel). */
@@ -26,6 +26,18 @@ export type ConnectionInfo = {
   note: string
   help?: { url: string; label: string }
   fields: ConnectionField[]
+}
+
+/** Lit le fichier JSON d'un compte de service Google : renvoie l'adresse et la clé, ou null si ce n'est pas le bon fichier. */
+export function parseServiceAccountJson(raw: string): { clientEmail: string; privateKey: string } | null {
+  try {
+    const j = JSON.parse(raw) as { client_email?: unknown; private_key?: unknown }
+    if (typeof j.client_email !== 'string' || typeof j.private_key !== 'string') return null
+    if (!/^[^\s@]+@[^\s@]+$/.test(j.client_email) || !j.private_key.includes('PRIVATE KEY')) return null
+    return { clientEmail: j.client_email, privateKey: j.private_key }
+  } catch {
+    return null
+  }
 }
 
 const noSpace = (v: string): string | null => (/\s/.test(v) ? 'Ne doit contenir ni espace ni retour à la ligne.' : null)
@@ -93,6 +105,19 @@ export const CONNECTIONS: ConnectionInfo[] = [
       {
         env: 'VERCEL_API_TEAM_ID', label: 'Identifiant de l’équipe (facultatif)', secret: false, optional: true, placeholder: 'team_…',
         check: v => (/^team_[A-Za-z0-9]{10,60}$/.test(v) ? null : 'Un identifiant d’équipe commence par « team_ ».'),
+      },
+    ],
+  },
+  {
+    id: 'google',
+    label: 'Google Search Console',
+    emoji: '🔎',
+    note: 'Facultatif. Affiche dans l’admin (et à Claude) les clics, impressions et requêtes de Google. Créez un compte de service dans Google Cloud, ajoutez son adresse comme utilisateur de la propriété dans Search Console, puis collez ici tout le contenu du fichier JSON téléchargé. Il est chiffré et ne revient jamais ici.',
+    help: { url: 'https://console.cloud.google.com/iam-admin/serviceaccounts', label: 'Créer un compte de service (Google)' },
+    fields: [
+      {
+        env: 'GSC_SERVICE_ACCOUNT_JSON', label: 'Fichier JSON du compte de service', secret: true, optional: true, placeholder: '{ "type": "service_account", … }',
+        check: v => (v.length > 6000 ? 'Fichier trop long : collez uniquement le contenu du fichier JSON.' : parseServiceAccountJson(v) ? null : 'Collez le fichier JSON du compte de service en entier (il contient client_email et private_key).'),
       },
     ],
   },

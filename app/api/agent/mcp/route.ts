@@ -4,6 +4,11 @@ import { listAgentSettings, writeAgentSettings } from '@/lib/agent-settings-serv
 import { listAgentPages, writeAgentDraft } from '@/lib/agent-service'
 import { agentDb, requireAgentAuth } from '@/lib/agent-auth'
 import { createCustomPageForAgent, listCustomPagesForAgent } from '@/lib/agent-pages'
+import { loadConnectionEnv } from '@/lib/connections'
+import { SearchConsoleApiError, fetchSearchConsoleStats, loadGscCredentials } from '@/lib/search-console-api'
+import { SEARCH_CONSOLE_PROPERTY_DEFAULT } from '@/lib/search-console'
+import { getKvSettings } from '@/lib/cms-settings-server'
+import { loadSupabaseKpis, loadVercelKpis } from '@/lib/site-kpis'
 import { VercelAdminError, getProjectStatus, loadVercelConfig, redeployProduction } from '@/lib/vercel-admin'
 
 export const dynamic = 'force-dynamic'
@@ -55,6 +60,22 @@ export async function POST(req: NextRequest) {
     createCustomPage: async args => {
       const r = await createCustomPageForAgent(db, args)
       return r.ok ? { ok: true, text: JSON.stringify(r.value) } : { ok: false, text: r.error }
+    },
+    siteKpis: async () => {
+      const cfg = await loadVercelConfig()
+      const vercel = cfg ? await loadVercelKpis(cfg).catch(() => null) : null
+      return { ok: true, text: JSON.stringify({ supabase: await loadSupabaseKpis(db), vercel, vercelConfigured: !!cfg }) }
+    },
+    searchConsoleStats: async days => {
+      const credentials = loadGscCredentials(await loadConnectionEnv())
+      if (!credentials) return { ok: false, text: 'Search Console n’est pas branché : Monica doit enregistrer le compte de service dans Connexions → Google Search Console.' }
+      const kv = await getKvSettings()
+      try {
+        const stats = await fetchSearchConsoleStats({ credentials, siteUrl: (kv.gsc_property || SEARCH_CONSOLE_PROPERTY_DEFAULT).trim(), days: days === 7 || days === 90 ? days : 28 })
+        return { ok: true, text: JSON.stringify(stats) }
+      } catch (e) {
+        return { ok: false, text: e instanceof SearchConsoleApiError ? [e.message, e.hint].filter(Boolean).join(' — ') : 'Impossible de lire Search Console pour le moment.' }
+      }
     },
     hostingStatus: () => hosting(getProjectStatus),
     redeploySite: () => hosting(async cfg => ({ ...(await redeployProduction(cfg)), message: 'Redéploiement lancé (même code, aucun nouveau contenu). Comptez 1 à 2 minutes.' })),
