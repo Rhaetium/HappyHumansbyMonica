@@ -16,6 +16,7 @@ export type TextAlign = 'left' | 'center';
 type BlockShape =
   | { id: string; type: 'split'; badge?: string; title: string; text: string; image: string; imageAlt?: string; ctaLabel?: string; ctaHref?: string; layout: SplitLayout }
   | { id: string; type: 'texte'; badge?: string; title?: string; text: string; align: TextAlign }
+  | { id: string; type: 'riche'; badge?: string; title?: string; html: string }
   | { id: string; type: 'image'; image: string; alt?: string; caption?: string }
   | { id: string; type: 'cta'; title: string; text?: string; button: string; href: string }
   | { id: string; type: 'citation'; quote: string; author?: string }
@@ -39,6 +40,7 @@ export type CustomBlockType = CustomBlock['type'];
 export const BLOCK_TEMPLATES: { type: CustomBlockType; label: string; emoji: string }[] = [
   { type: 'split', label: 'Titre + texte + image (disposition au choix)', emoji: '🖼️' },
   { type: 'texte', label: 'Bloc de texte', emoji: '📝' },
+  { type: 'riche', label: 'Texte mis en forme (tableaux, boutons, couleurs…)', emoji: '✍️' },
   { type: 'image', label: 'Image pleine largeur', emoji: '🌄' },
   { type: 'cta', label: "Appel à l'action", emoji: '📣' },
   { type: 'citation', label: 'Citation', emoji: '💬' },
@@ -60,6 +62,7 @@ export function blankBlock(type: CustomBlockType, id: string = makeId()): Custom
   switch (type) {
     case 'split': return { id, type, title: '', text: '', image: '', layout: 'image-right' };
     case 'texte': return { id, type, text: '', align: 'left' };
+    case 'riche': return { id, type, html: '' };
     case 'image': return { id, type, image: '' };
     case 'cta': return { id, type, title: '', button: '', href: '/contact' };
     case 'citation': return { id, type, quote: '' };

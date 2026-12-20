@@ -153,6 +153,6 @@ export function blockSummary(b: CustomBlock): string {
   if (b.type === 'bouton') return `Bouton « ${b.label} »`
   if (b.type === 'cta') return `Appel à l'action : ${b.title}`
   if (b.type === 'faq') return `Questions fréquentes (${b.items.length})${title ? ` — ${title}` : ''}`
-  const name = { texte: 'Texte', split: 'Texte + image', cartes: 'Cartes', liste: 'Liste', chiffres: 'Chiffres', temoignages: 'Témoignages', video: 'Vidéo', image: 'Image', citation: 'Citation', espace: 'Espace' }[b.type]
+  const name = { texte: 'Texte', riche: 'Texte mis en forme', split: 'Texte + image', cartes: 'Cartes', liste: 'Liste', chiffres: 'Chiffres', temoignages: 'Témoignages', video: 'Vidéo', image: 'Image', citation: 'Citation', espace: 'Espace' }[b.type]
   return `${name}${title ? ` — ${title}` : ''}`
 }

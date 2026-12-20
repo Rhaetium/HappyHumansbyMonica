@@ -6,8 +6,11 @@ import {
   serializeBlocks, updateBlock,
   type CustomBlock, type CustomBlockType,
 } from '@/lib/custom-sections'
+import dynamic from 'next/dynamic'
 import { suggestAlt } from '@/lib/alt-client'
 import { BG_OPTIONS, SPACE_OPTIONS, normalizeAnchor, normalizeStyle, videoEmbedUrl, type BlockBg, type BlockSpace, type BlockStyle } from '@/lib/block-options'
+
+const RichEditor = dynamic(() => import('@/components/RichEditor'), { ssr: false })
 
 /**
  * Éditeur de blocs personnalisés (« ajouter des sections ») d'une page.
@@ -156,6 +159,13 @@ export default function CustomSectionsEditor({ value, onChange, hint }: { value:
                       <option value="center">Centré</option>
                     </select>
                   </div>
+                </>
+              )}
+              {b.type === 'riche' && (
+                <>
+                  {T('Badge (petit sur-titre)', b.badge, v => set(b.id, { badge: v }))}
+                  {T('Titre (vide = sans titre)', b.title, v => set(b.id, { title: v }))}
+                  <RichEditor value={b.html} onChange={html => set(b.id, { html })} placeholder="Écrivez votre texte ici…" />
                 </>
               )}
               {b.type === 'image' && (
