@@ -32,6 +32,53 @@ function SourceTag({ f }: { f: FieldStatus }) {
   return <span style={{ color: '#1e7a4d', fontSize: '.74rem' }}>{f.source === 'vercel' ? '✓ défini dans Vercel' : '✓ enregistré ici'}</span>
 }
 
+
+type VercelState = { name: string; rootDirectory: string; productionBranch: string | null; production: { state: string; commit: string | null; url: string | null } | null }
+
+/** Vérification et redéploiement de l'hébergement, affichés sous la carte « Hébergement (Vercel) ». */
+function VercelActions({ onChange }: { onChange: () => void }) {
+  const [state, setState] = useState<VercelState | null>(null)
+  const [root, setRoot] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [msg, setMsg] = useState<Notice | null>(null)
+
+  async function check() {
+    setBusy(true)
+    const { ok, data } = await call<VercelState & { error?: string }>('/api/cms/vercel')
+    setBusy(false)
+    if (!ok) { setMsg({ ok: false, text: data.error ?? 'Vérification impossible.' }); return }
+    setState(data); setRoot(data.rootDirectory); setMsg(null)
+  }
+  async function act(body: Record<string, string>) {
+    setBusy(true)
+    const { ok, data } = await call<{ message?: string; error?: string }>('/api/cms/vercel', { method: 'POST', body: JSON.stringify(body) })
+    setBusy(false)
+    setMsg({ ok, text: ok ? (data.message ?? 'Fait.') : (data.error ?? 'Action impossible.') })
+    if (ok) onChange()
+  }
+
+  return (
+    <div style={{ marginTop: '1rem', paddingTop: '1rem', borderTop: '1px solid #eee', display: 'grid', gap: '.7rem' }}>
+      <div style={{ display: 'flex', gap: '.5rem', flexWrap: 'wrap', alignItems: 'center' }}>
+        <button style={btn} onClick={() => void check()} disabled={busy}>Vérifier l’hébergement</button>
+        <button style={btn} onClick={() => { if (window.confirm('Relancer le dernier déploiement du site en ligne ?')) void act({ action: 'redeploy' }) }} disabled={busy}>Redéployer le site</button>
+        {msg && <span style={{ fontSize: '.84rem', color: msg.ok ? '#1e7a4d' : '#b3261e' }}>{msg.text}</span>}
+      </div>
+      {state && (
+        <div style={{ fontSize: '.84rem', color: '#555', lineHeight: 1.6 }}>
+          <div>Projet : <strong>{state.name}</strong> · branche de production : <strong>{state.productionBranch ?? 'inconnue'}</strong></div>
+          <div>Dernier déploiement : <strong>{state.production ? `${state.production.state}${state.production.commit ? ` (${state.production.commit})` : ''}` : 'aucun'}</strong></div>
+          <label htmlFor="vercel-root" style={{ display: 'block', fontWeight: 700, marginTop: '.5rem' }}>Dossier racine du site (vide = racine du dépôt)</label>
+          <div style={{ display: 'flex', gap: '.5rem', flexWrap: 'wrap' }}>
+            <input id="vercel-root" style={{ ...input, maxWidth: 260 }} value={root} onChange={e => setRoot(e.target.value)} spellCheck={false} autoComplete="off" />
+            <button style={btnPrimary} onClick={() => void act({ action: 'set-root', rootDirectory: root.trim() })} disabled={busy || root.trim() === state.rootDirectory}>Enregistrer le dossier</button>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
 export default function ConnectionsTab() {
   const [status, setStatus] = useState<ConnectionsStatus | null>(null)
   const [loadError, setLoadError] = useState('')
@@ -123,6 +170,7 @@ export default function ConnectionsTab() {
             {c.help && <a style={btn} href={c.help.url} target="_blank" rel="noopener noreferrer">{c.help.label} ↗</a>}
             {notices[c.id] && <span style={{ fontSize: '.84rem', color: notices[c.id].ok ? '#1e7a4d' : '#b3261e' }}>{notices[c.id].text}</span>}
           </div>
+          {c.id === 'vercel' && c.configured && <VercelActions onChange={() => void load()} />}
         </div>
       ))}
     </div>
