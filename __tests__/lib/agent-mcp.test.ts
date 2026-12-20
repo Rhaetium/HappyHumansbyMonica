@@ -10,6 +10,8 @@ const handlers = () => ({
   updateSettings: vi.fn(async () => ({ ok: true, text: '{}' })),
   hostingStatus: vi.fn(async () => ({ ok: true, text: '{"rootDirectory":"vitrine"}' })),
   redeploySite: vi.fn(async () => ({ ok: false, text: 'non branché' })),
+  listCustomPages: vi.fn(async () => ({ ok: true, text: '{"pages":[]}' })),
+  createCustomPage: vi.fn(async () => ({ ok: true, text: '{}' })),
 })
 
 describe('serveur MCP', () => {
