@@ -8,11 +8,11 @@ export const MENTIONS_LEGALES_DEFAULTS: Record<string, string> = {
   // ── Textes câblés automatiquement (étaient en dur dans la page) ──
   t_cadre_legal: "Cadre légal",
   t_mentions_legales: "Mentions légales",
-  t_derniere_mise_a_jour: "Dernière mise à jour : juin 2026",
+  t_derniere_mise_a_jour: "Dernière mise à jour : décembre 2026",
   t_identite_de_l_editeur: "Identité de l'éditeur",
   t_nom_commercial_happy_humans: "**Nom commercial :** Happy Humans",
   t_responsable_monica_schneider: "**Responsable :** Monica Schneider",
-  t_activite_philo_coaching_executive: "**Activité :** Philo-coaching, executive coaching, philosophical counselling, sparring partner",
+  t_activite_philo_coaching_executive: "**Activité :** executive coaching, coaching et conseil philosophique, conférences et ateliers",
   t_email: "Email :",
   t_happyhumans_coaching_gmail_com: DEFAULT_CONTACT_EMAIL,
   t_site: "Site :",
