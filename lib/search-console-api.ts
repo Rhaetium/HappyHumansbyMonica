@@ -18,6 +18,7 @@
  */
 
 import { createSign } from 'node:crypto'
+import { parseServiceAccountJson } from '@/lib/connections'
 
 const TOKEN_URL = 'https://oauth2.googleapis.com/token'
 const API_BASE = 'https://www.googleapis.com/webmasters/v3'
@@ -70,6 +71,12 @@ export class SearchConsoleApiError extends Error {
  * d'une erreur, car c'est un état normal tant que Monica n'a pas terminé l'installation.
  */
 export function loadGscCredentials(env: Record<string, string | undefined> = process.env): GscCredentials | null {
+  // Fichier JSON complet du compte de service (saisi dans Connexions) : prioritaire sur les deux variables séparées.
+  const json = env.GSC_SERVICE_ACCOUNT_JSON?.trim()
+  if (json) {
+    const parsed = parseServiceAccountJson(json)
+    if (parsed) return parsed
+  }
   const clientEmail = env.GSC_SERVICE_ACCOUNT_EMAIL?.trim()
   const rawKey = env.GSC_SERVICE_ACCOUNT_PRIVATE_KEY?.trim()
   if (!clientEmail || !rawKey) return null

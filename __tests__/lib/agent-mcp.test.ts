@@ -36,7 +36,7 @@ describe('serveur MCP', () => {
   })
   it('expose l\u2019état et le redéploiement de l\u2019hébergement', async () => {
     const h = handlers()
-    expect(MCP_TOOLS.map(t => t.name)).toEqual(expect.arrayContaining(['hosting_status', 'redeploy_site']))
+    expect(MCP_TOOLS.map(t => t.name)).toEqual(expect.arrayContaining(['hosting_status', 'redeploy_site', 'site_kpis', 'search_console_stats']))
     const st = await handleMcp({ jsonrpc: '2.0', id: 9, method: 'tools/call', params: { name: 'hosting_status' } }, h)
     expect(h.hostingStatus).toHaveBeenCalled()
     expect((st.body as { result: { isError: boolean } }).result.isError).toBe(false)

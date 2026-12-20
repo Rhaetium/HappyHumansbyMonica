@@ -121,12 +121,12 @@ function SetupGuide({ siteUrl }: { siteUrl: string }) {
       </p>
       <ol style={{ margin: 0, paddingLeft: '1.2rem', fontSize: '.88rem', color: '#444', lineHeight: 1.8 }}>
         <li>Ouvrez <a href="https://console.cloud.google.com/iam-admin/serviceaccounts" target="_blank" rel="noopener noreferrer" style={{ color: '#2d5f54', fontWeight: 600 }}>Google Cloud → Comptes de service</a> et créez-en un.</li>
-        <li>Créez une clé <strong>JSON</strong> pour ce compte, puis copiez son adresse e-mail et sa clé privée.</li>
+        <li>Créez une clé <strong>JSON</strong> pour ce compte (un fichier se télécharge), puis notez l’adresse e-mail du compte.</li>
         <li>Dans <a href="https://search.google.com/search-console" target="_blank" rel="noopener noreferrer" style={{ color: '#2d5f54', fontWeight: 600 }}>Search Console</a> → Paramètres → Utilisateurs et autorisations, ajoutez cette adresse e-mail en <strong>lecture</strong> sur la propriété <code style={{ background: '#ece8e2', padding: '.1rem .35rem', borderRadius: '.25rem' }}>{siteUrl}</code>.</li>
-        <li>Dans Vercel → Settings → Environment Variables, ajoutez <code style={{ background: '#ece8e2', padding: '.1rem .35rem', borderRadius: '.25rem' }}>GSC_SERVICE_ACCOUNT_EMAIL</code> et <code style={{ background: '#ece8e2', padding: '.1rem .35rem', borderRadius: '.25rem' }}>GSC_SERVICE_ACCOUNT_PRIVATE_KEY</code>, puis redéployez.</li>
+        <li>Dans l’admin, ouvrez <strong>Connexions → Google Search Console</strong>, collez tout le contenu du fichier JSON et cliquez sur <em>Enregistrer</em>. Aucun redéploiement n’est nécessaire.</li>
       </ol>
       <p style={{ margin: '1rem 0 0', fontSize: '.82rem', color: '#666', lineHeight: 1.5 }}>
-        Tant que ces deux variables manquent, cet onglet reste ici sans rien casser : le site
+        Tant que cette connexion n’est pas faite, cet onglet reste ici sans rien casser : le site
         fonctionne normalement.
       </p>
     </div>

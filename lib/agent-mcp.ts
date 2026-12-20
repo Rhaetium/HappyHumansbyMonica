@@ -62,6 +62,16 @@ export const MCP_TOOLS = [
       },
     },
   },
+  {
+    name: 'site_kpis',
+    description: 'Lecture seule : indicateurs du site — Supabase (articles publiés/brouillons, messages et demandes de réservation, pages en brouillon à relire, dernière modification) et Vercel (derniers déploiements, échecs, durée de construction). Aucun contenu de message, aucune clé. Utile pour un point rapide avant de proposer des modifications.',
+    inputSchema: { type: 'object', properties: {} },
+  },
+  {
+    name: 'search_console_stats',
+    description: 'Lecture seule : chiffres réels de Google Search Console (clics, impressions, CTR, position, requêtes et pages les plus vues). Demande que le compte de service soit enregistré dans Connexions → Google Search Console. À utiliser pour décider quoi améliorer ou écrire, puis proposer le changement dans un brouillon.',
+    inputSchema: { type: 'object', properties: { days: { type: 'number', description: '7, 28 (défaut) ou 90 jours' } } },
+  },
 ] as const
 
 export type JsonRpcRequest = { jsonrpc?: string; id?: string | number | null; method?: string; params?: Record<string, unknown> }
@@ -76,6 +86,8 @@ type Handlers = {
   redeploySite: () => Promise<{ ok: boolean; text: string }>
   listCustomPages: () => Promise<{ ok: boolean; text: string }>
   createCustomPage: (args: unknown) => Promise<{ ok: boolean; text: string }>
+  siteKpis: () => Promise<{ ok: boolean; text: string }>
+  searchConsoleStats: (days?: number) => Promise<{ ok: boolean; text: string }>
 }
 
 export async function handleMcp(msg: JsonRpcRequest, h: Handlers): Promise<McpOutcome> {
@@ -119,6 +131,15 @@ export async function handleMcp(msg: JsonRpcRequest, h: Handlers): Promise<McpOu
       }
       if (name === 'list_custom_pages' || name === 'create_custom_page') {
         const r = name === 'list_custom_pages' ? await h.listCustomPages() : await h.createCustomPage(args)
+        return reply({ content: [{ type: 'text', text: r.text }], isError: !r.ok })
+      }
+      if (name === 'site_kpis') {
+        const r = await h.siteKpis()
+        return reply({ content: [{ type: 'text', text: r.text }], isError: !r.ok })
+      }
+      if (name === 'search_console_stats') {
+        const d = args && typeof args === 'object' ? (args as { days?: unknown }).days : undefined
+        const r = await h.searchConsoleStats(typeof d === 'number' ? d : undefined)
         return reply({ content: [{ type: 'text', text: r.text }], isError: !r.ok })
       }
       return fail(-32602, 'Outil inconnu')

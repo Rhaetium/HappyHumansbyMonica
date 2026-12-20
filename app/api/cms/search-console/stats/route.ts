@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { loadConnectionEnv } from '@/lib/connections';
 import { requireCmsAuth } from '@/lib/cms-auth';
 import { getKvSettings } from '@/lib/cms-settings-server';
 import {
@@ -27,7 +28,7 @@ export async function GET(req: NextRequest) {
   const authError = requireCmsAuth(req);
   if (authError) return authError;
 
-  const credentials = loadGscCredentials();
+  const credentials = loadGscCredentials(await loadConnectionEnv());
   if (!credentials) {
     return NextResponse.json({ configured: false });
   }
