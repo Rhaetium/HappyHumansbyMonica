@@ -93,3 +93,49 @@ export async function createCustomPageForAgent(db: SupabaseClient, args: unknown
     },
   }
 }
+
+/** Une page libre en entier (blocs compris), pour que Claude la relise avant de proposer une modification. */
+export async function getCustomPageForAgent(db: SupabaseClient, args: unknown): Promise<PageResult<unknown>> {
+  const slug = (args && typeof args === 'object' ? (args as Record<string, unknown>).slug : undefined)
+  if (typeof slug !== 'string' || !slug) return { ok: false, status: 400, error: '« slug » est obligatoire.' }
+  const pages = await readPages(db)
+  if (!pages) return { ok: false, status: 500, error: 'Lecture impossible' }
+  const page = pages.find(p => p.slug === slug)
+  if (!page) return { ok: false, status: 404, error: `Aucune page libre « ${slug} ».` }
+  return { ok: true, value: page }
+}
+
+/**
+ * Pure : applique une modification à une page libre HORS LIGNE. Une page en ligne est refusée : Claude ne change jamais
+ * ce que voient les visiteurs. Seuls les champs fournis changent ; « slug » désigne la page et ne change jamais.
+ */
+export function applyAgentPageUpdate(existing: CustomPage[], args: unknown): { ok: true; pages: CustomPage[]; page: CustomPage } | { ok: false; status: number; errors: string[] } {
+  const a = (args && typeof args === 'object' ? args : {}) as Record<string, unknown>
+  const current = existing.find(p => p.slug === a.slug)
+  if (typeof a.slug !== 'string' || !current) return { ok: false, status: 404, errors: ['Page introuvable : donnez le « slug » d’une page de list_custom_pages.'] }
+  if (current.published) {
+    return { ok: false, status: 409, errors: ['Cette page est EN LIGNE : Claude ne la modifie pas. Monica peut la passer hors ligne dans l’admin (Pages libres), ou créer une nouvelle page avec create_custom_page.'] }
+  }
+  const others = existing.filter(p => p.slug !== current.slug)
+  const merged: Record<string, unknown> = {
+    title: current.title, intro: current.intro, seoTitle: current.seoTitle, seoDescription: current.seoDescription, blocks: current.blocks,
+  }
+  for (const key of ['title', 'intro', 'seoTitle', 'seoDescription', 'blocks'] as const) if (a[key] !== undefined) merged[key] = a[key]
+  const built = buildAgentPage(others, { ...merged, slug: current.slug })
+  if (!built.ok) return { ok: false, status: 400, errors: built.errors }
+  const page: CustomPage = { ...current, title: built.page.title, intro: built.page.intro, blocks: built.page.blocks, seoTitle: built.page.seoTitle, seoDescription: built.page.seoDescription, published: false }
+  return { ok: true, pages: existing.map(p => (p.slug === current.slug ? page : p)), page }
+}
+
+export async function updateCustomPageForAgent(db: SupabaseClient, args: unknown): Promise<PageResult<unknown>> {
+  const existing = await readPages(db)
+  if (!existing) return { ok: false, status: 500, error: 'Lecture impossible' }
+  const r = applyAgentPageUpdate(existing, args)
+  if (!r.ok) return { ok: false, status: r.status, error: `Demande refusée — ${r.errors.join(' ')}` }
+  const { error } = await db.from('site_content').upsert(
+    { page: CUSTOM_PAGES_PAGE, block_key: CUSTOM_PAGES_KEY, value: serializePages(r.pages) },
+    { onConflict: 'page,block_key' },
+  )
+  if (error) return { ok: false, status: 500, error: 'Écriture impossible' }
+  return { ok: true, value: { ...summary(r.page), next: 'Page modifiée, toujours HORS LIGNE. Monica la relit puis la met en ligne dans l’admin (Pages libres).' } }
+}

@@ -3,7 +3,7 @@ import { handleMcp, type JsonRpcRequest } from '@/lib/agent-mcp'
 import { listAgentSettings, writeAgentSettings } from '@/lib/agent-settings-service'
 import { listAgentPages, writeAgentDraft } from '@/lib/agent-service'
 import { agentDb, requireAgentAuth } from '@/lib/agent-auth'
-import { createCustomPageForAgent, listCustomPagesForAgent } from '@/lib/agent-pages'
+import { createCustomPageForAgent, getCustomPageForAgent, listCustomPagesForAgent, updateCustomPageForAgent } from '@/lib/agent-pages'
 import { createArticleForAgent, listArticlesForAgent } from '@/lib/agent-articles'
 import { loadConnectionEnv } from '@/lib/connections'
 import { SearchConsoleApiError, fetchSearchConsoleStats, loadGscCredentials } from '@/lib/search-console-api'
@@ -60,6 +60,14 @@ export async function POST(req: NextRequest) {
     },
     createCustomPage: async args => {
       const r = await createCustomPageForAgent(db, args)
+      return r.ok ? { ok: true, text: JSON.stringify(r.value) } : { ok: false, text: r.error }
+    },
+    getCustomPage: async args => {
+      const r = await getCustomPageForAgent(db, args)
+      return r.ok ? { ok: true, text: JSON.stringify(r.value) } : { ok: false, text: r.error }
+    },
+    updateCustomPage: async args => {
+      const r = await updateCustomPageForAgent(db, args)
       return r.ok ? { ok: true, text: JSON.stringify(r.value) } : { ok: false, text: r.error }
     },
     listArticles: async () => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildAgentPage } from '@/lib/agent-pages'
+import { applyAgentPageUpdate, buildAgentPage } from '@/lib/agent-pages'
 import { blankPage } from '@/lib/custom-pages'
 
 describe('pages libres créées par l’agent', () => {
@@ -24,5 +24,29 @@ describe('pages libres créées par l’agent', () => {
   it('limite le nombre de pages', () => {
     const many = Array.from({ length: 30 }, (_, i) => ({ ...blankPage([]), slug: `p-${i}` }))
     expect(buildAgentPage(many, { title: 'De trop' }).ok).toBe(false)
+  })
+
+  describe('modification d’une page existante', () => {
+    const offline = { ...blankPage([]), slug: 'ateliers', title: 'Ateliers', intro: 'Avant', published: false }
+    it('change seulement les champs donnés et reste hors ligne', () => {
+      const r = applyAgentPageUpdate([offline], { slug: 'ateliers', intro: 'Après' })
+      expect(r.ok).toBe(true)
+      if (r.ok) {
+        expect(r.page.intro).toBe('Après')
+        expect(r.page.title).toBe('Ateliers')
+        expect(r.page.slug).toBe('ateliers')
+        expect(r.page.published).toBe(false)
+      }
+    })
+    it('refuse une page en ligne', () => {
+      const r = applyAgentPageUpdate([{ ...offline, published: true }], { slug: 'ateliers', intro: 'X' })
+      expect(r.ok).toBe(false)
+      if (!r.ok) expect(r.status).toBe(409)
+    })
+    it('refuse une page inconnue et un champ invalide', () => {
+      expect(applyAgentPageUpdate([offline], { slug: 'autre' }).ok).toBe(false)
+      expect(applyAgentPageUpdate([offline], { slug: 'ateliers', seoTitle: 'y'.repeat(71) }).ok).toBe(false)
+      expect(applyAgentPageUpdate([offline], { slug: 'ateliers', blocks: [{ type: 'script' }] }).ok).toBe(false)
+    })
   })
 })
